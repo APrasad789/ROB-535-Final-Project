@@ -1,0 +1,7 @@
+data/
+runs/
+logs/
+smoke/
+*.pt
+__pycache__/
+results/gifs*/

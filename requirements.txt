@@ -1,0 +1,7 @@
+waymo-waymax @ git+https://github.com/waymo-research/waymax.git@main
+torch
+torchvision
+opencv-python-headless
+pandas
+matplotlib
+Pillow
