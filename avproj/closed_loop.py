@@ -22,6 +22,9 @@ from avproj import common  # noqa: F401  (CPU-only JAX/TF; must come first)
 # crashes with "LLVM ERROR: inconsistency in registered CommandLine options".
 import torch  # noqa: F401,E402
 import torchvision  # noqa: F401,E402
+# Use only the CPUs we were given. Otherwise PyTorch starts one thread per core of the
+# whole machine, and on shared nodes that runs ~100x slower.
+torch.set_num_threads(int(os.environ.get("SLURM_CPUS_PER_TASK", "1")))
 from avproj.common import DT, HIST
 from avproj.perturb import curvature_bin, wrap
 from avproj.raster import render, world_to_ego
