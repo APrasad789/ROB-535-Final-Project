@@ -84,7 +84,10 @@ def main():
                 if rule == "random":
                     idx = rng.choice(len(pool), q, replace=False)
                 elif rule == "clearance":
-                    idx = np.argsort(pool["clearance"])[:q]
+                    # shuffle first so ties (many candidates have clearance 0) are broken
+                    # at random instead of always favoring the first sample files
+                    perm = rng.permutation(len(pool))
+                    idx = perm[np.argsort(pool["clearance"][perm], kind="stable")[:q]]
                 else:  # drift
                     il = np.clip(np.digitize(pool["dlat"], el) - 1, 0, len(el) - 2)
                     iy = np.clip(np.digitize(pool["dyaw"], ey) - 1, 0, len(ey) - 2)
