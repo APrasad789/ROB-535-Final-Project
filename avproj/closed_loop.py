@@ -134,6 +134,9 @@ def main():
     ap.add_argument("--max_num_objects", type=int, default=64)
     ap.add_argument("--gif_dir", help="save GIFs of the first --gif_n rollouts here")
     ap.add_argument("--gif_n", type=int, default=0)
+    ap.add_argument("--part", type=int, default=0,
+                    help="split the scenarios across jobs: this job takes every num_parts-th one")
+    ap.add_argument("--num_parts", type=int, default=1)
     args = ap.parse_args()
 
     import jax
@@ -155,6 +158,8 @@ def main():
     for si, state0 in enumerate(iterate_states(args.files, args.max_num_objects)):
         if si >= args.num_scenarios:
             break
+        if si % args.num_parts != args.part:
+            continue
         log = to_numpy_scene(state0)
         sdc = log["sdc"]
         for dlat, dyaw in STARTS:

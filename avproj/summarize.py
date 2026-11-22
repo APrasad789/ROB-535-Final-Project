@@ -25,12 +25,19 @@ def main():
     ap.add_argument("--csv", nargs="+", required=True)
     ap.add_argument("--out", default="results/summary.csv")
     args = ap.parse_args()
-    rows = []
+    import re
+    frames = {}
     for path in args.csv:
-        if os.path.basename(path).startswith("summary"):
+        base = os.path.basename(path)
+        if base.startswith("summary"):
             continue
-        df = pd.read_csv(path)
-        policy = os.path.basename(path).rsplit("_", 1)[0]
+        # results/NAME_AGENTS.csv or results/NAME_AGENTS_pK.csv (split evaluations)
+        stem = re.sub(r"_p\d+$", "", base[:-4])
+        frames.setdefault(stem, []).append(pd.read_csv(path))
+    rows = []
+    for stem, parts in frames.items():
+        df = pd.concat(parts, ignore_index=True)
+        policy = stem.rsplit("_", 1)[0]
         df["start"] = np.where((df.dlat == 0) & (df.dyaw == 0), "unperturbed", "perturbed")
         for start, g in list(df.groupby("start")) + [("all", df)]:
             n = len(g)

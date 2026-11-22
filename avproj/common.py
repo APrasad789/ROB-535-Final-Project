@@ -8,6 +8,13 @@ import os
 os.environ.setdefault("JAX_PLATFORMS", "cpu")
 os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
+# Keep TensorFlow (file reading) and JAX (simulation) to a few threads. On shared
+# cluster nodes they otherwise start one thread per core of the whole machine.
+_n = os.environ.get("SLURM_CPUS_PER_TASK", "1")
+os.environ.setdefault("TF_NUM_INTRAOP_THREADS", _n)
+os.environ.setdefault("TF_NUM_INTEROP_THREADS", "1")
+os.environ.setdefault("OMP_NUM_THREADS", _n)
+os.environ.setdefault("XLA_FLAGS", "--xla_cpu_multi_thread_eigen=false")
 
 
 def hide_gpu_from_tensorflow():
