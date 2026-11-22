@@ -35,18 +35,23 @@ class ShardStream(IterableDataset):
         if self.shuffle:
             rng.shuffle(order)
         for si in order[wid::nw]:
-            d = np.load(self.files[si])
+            # Decompress each array ONCE per file (indexing d["raster"][r] re-reads the
+            # whole array for every sample: slow, and runs out of memory).
+            with np.load(self.files[si]) as d:
+                raster_all, target_all = d["raster"], d["target"]
+                drivable_all, occ_all, kind_all = d["drivable"], d["occ"], d["kind"]
             rows = np.array(self.rows[si])
             if self.shuffle:
                 rng.shuffle(rows)
             for r in rows:
-                raster = d["raster"][r].copy()
+                raster = raster_all[r].copy()
                 if self.past_dropout and rng.random() < self.past_dropout:
                     raster[EGO_PAST_CH] = 0          # past-motion dropout (ChauffeurNet)
-                w = self.recovery_weight if d["kind"][r] == 1 else 1.0
-                yield (torch.from_numpy(raster), torch.from_numpy(d["target"][r]),
-                       torch.from_numpy(d["drivable"][r]), torch.from_numpy(d["occ"][r]),
+                w = self.recovery_weight if kind_all[r] == 1 else 1.0
+                yield (torch.from_numpy(raster), torch.from_numpy(target_all[r]),
+                       torch.from_numpy(drivable_all[r]), torch.from_numpy(occ_all[r]),
                        torch.tensor(w, dtype=torch.float32))
+            del raster_all, target_all, drivable_all, occ_all, kind_all
 
 
 def rows_from_set(set_file):
@@ -60,7 +65,10 @@ def rows_from_set(set_file):
 
 def rows_all_clean(pattern):
     files = sorted(glob.glob(pattern))
-    rows = {i: np.flatnonzero(np.load(f)["kind"] == 0).tolist() for i, f in enumerate(files)}
+    rows = {}
+    for i, f in enumerate(files):
+        with np.load(f) as d:
+            rows[i] = np.flatnonzero(d["kind"] == 0).tolist()
     return files, rows
 
 
