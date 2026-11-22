@@ -5,7 +5,7 @@
 # Usage (repo root):  sbatch --export=RULE=random,ENV=1 slurm/train.sbatch
 #SBATCH --job-name=train
 #SBATCH --account=rob535_navarch565_f26_class
-#SBATCH --partition=gpu,spgpu
+#SBATCH --partition=spgpu,gpu
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=40G
