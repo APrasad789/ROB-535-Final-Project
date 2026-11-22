@@ -9,6 +9,9 @@ Example:
       --out data/sets --rules none random clearance
   python -m avproj.select_sets --samples "data/samples/train/*.npz" \
       --out data/sets --rules drift --drift results/drift_random.npz
+  Round 2 (drift measured on the drift policy), saved as data/sets/drift2.npz:
+  python -m avproj.select_sets --samples "data/samples/train/*.npz" \
+      --out data/sets --rules drift --drift results/drift_drift.npz --name drift2
 """
 import argparse
 import glob
@@ -57,7 +60,10 @@ def main():
                     help="recovery samples per clean sample (same for every rule)")
     ap.add_argument("--drift", help="drift file from closed_loop.py (needed for rule=drift)")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--name", help="output name instead of the rule name (one rule only)")
     args = ap.parse_args()
+    if args.name and len(args.rules) != 1:
+        raise SystemExit("--name works with exactly one rule")
 
     files = sorted(glob.glob(args.samples))
     meta = load_meta(files)
@@ -95,7 +101,9 @@ def main():
                     idx = rng.choice(len(pool), q, replace=False, p=w / w.sum())
                 picked.append(pool[idx])
         chosen = np.concatenate([clean] + picked)
-        path = os.path.join(args.out, f"{rule}.npz")
+        path = os.path.join(args.out, f"{args.name or rule}.npz")
+        if args.name and os.path.exists(path):
+            raise SystemExit(f"{path} exists; delete it first if you really want to rebuild")
         np.savez(path, shard=chosen["shard"], row=chosen["row"], kind=chosen["kind"],
                  files=np.array(files))
         print(f"{rule}: {len(chosen)} samples -> {path} "
