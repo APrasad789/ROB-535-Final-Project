@@ -10,6 +10,14 @@
 #SBATCH --time=02:00:00
 #SBATCH --output=logs/%x_%j.out
 source $HOME/miniforge3/bin/activate av
+case "$POLICY" in
+  constvel|logreplay|expert) ;;                     # baselines need no model file
+  *) if [ ! -f "$POLICY" ]; then
+       echo "model not found: '$POLICY'. If training hasn't finished, rerun slurm/seeds.sh after it does;"
+       echo "it submits only the missing evaluation parts."
+       exit 1
+     fi ;;
+esac
 PART=${PART:-0}; NPARTS=${NPARTS:-1}
 OUT=results/${NAME}_${AGENTS}.csv
 if [ "$NPARTS" -gt 1 ]; then OUT=results/${NAME}_${AGENTS}_p${PART}.csv; fi
