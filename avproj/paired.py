@@ -3,7 +3,9 @@
   python -m avproj.paired --agents log --policies none random clearance drift
   python -m avproj.paired --agents idm --policies none random clearance drift
 
-Reads results/POLICY_AGENTS.csv or results/POLICY_AGENTS_pK.csv.
+Reads RESULTS/POLICY_AGENTS.csv or RESULTS/POLICY_AGENTS_pK.csv, RESULTS = --results
+(default results/v2, metric v2; results/v2full = all scenarios; results = old v1 metric).
+Use --scenarios 200: for scenarios not looked at before Nov 24.
 For every pair (A, B) and metric it reports:
   diff      = rate(B) - rate(A)  (negative collision/offroad diff = B is better)
   95% CI    = cluster bootstrap over scenarios (the 7 starts of one scenario are correlated)
@@ -29,6 +31,15 @@ import pandas as pd
 
 KEY = ["scenario", "dlat", "dyaw"]
 METRICS = ("collision", "offroad", "recovered")
+
+
+def scenario_filter(spec):
+    """'200:' -> scenarios >= 200; ':200' -> < 200; '200:400' -> 200..399; None -> all."""
+    if not spec:
+        return lambda s: np.ones(len(s), bool)
+    lo, hi = (spec.split(":") + [""])[:2]
+    lo = int(lo) if lo else -1; hi = int(hi) if hi else 10**9
+    return lambda s: (np.asarray(s) >= lo) & (np.asarray(s) < hi)
 
 
 def load(results, policy, agents):
@@ -86,7 +97,10 @@ def main():
     ap.add_argument("--agents", required=True)
     ap.add_argument("--policies", nargs="+", required=True)
     ap.add_argument("--starts", default="all", choices=["all", "perturbed", "unperturbed"])
-    ap.add_argument("--results", default="results")
+    ap.add_argument("--results", default="results/v2",
+                    help="results/v2 (200 scenarios), results/v2full (all), results (old v1 metric)")
+    ap.add_argument("--scenarios", default=None,
+                    help="scenario range, e.g. 200: = only scenarios 200 and up (not looked at before Nov 24)")
     ap.add_argument("--n_boot", type=int, default=5000)
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
@@ -102,6 +116,7 @@ def main():
     if args.starts != "all":
         unpert = (common.get_level_values("dlat") == 0) & (common.get_level_values("dyaw") == 0)
         common = common[unpert if args.starts == "unperturbed" else ~unpert]
+    common = common[scenario_filter(args.scenarios)(common.get_level_values("scenario"))]
     scen = common.get_level_values("scenario").to_numpy()
 
     rows = []
@@ -123,12 +138,13 @@ def main():
     out["sig"] = np.where(out.p_holm < 0.05, "*", "")
     out["p_scen"] = out.p_scen.map(lambda x: f"{x:.2g}")
     out["p_holm"] = out.p_holm.map(lambda x: f"{x:.2g}")
-    print(f"agents={args.agents} starts={args.starts} shared rollouts={len(common)} "
+    print(f"results={args.results} scenarios={args.scenarios or 'all'} agents={args.agents} starts={args.starts} shared rollouts={len(common)} "
           f"scenarios={len(np.unique(scen))}")
     print(out.to_string(index=False))
-    os.makedirs(os.path.join(args.results, "tables"), exist_ok=True)
-    path = args.out or os.path.join(args.results, "tables",
-                                    f"paired_{args.agents}_{args.starts}_{'-'.join(args.policies)}.csv")
+    os.makedirs("results/tables", exist_ok=True)
+    path = args.out or os.path.join("results/tables",
+                                    f"paired_{os.path.basename(args.results.rstrip('/'))}_{args.agents}_{args.starts}"
+                                    f"{'_sc' + args.scenarios.replace(':', '-') if args.scenarios else ''}_{'-'.join(args.policies)}.csv")
     out.to_csv(path, index=False)
     print(f"saved {path}")
 

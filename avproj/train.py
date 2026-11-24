@@ -187,9 +187,10 @@ def main():
             if (time.time() - start) / 60 > args.time_limit_min:
                 save(epoch)   # mid-epoch: the next run restarts this epoch
                 print("Time limit reached. Checkpoint saved. Run the same command again to continue.")
-                # non-zero on purpose: evaluations wait with afterok on the last chunk, so an
-                # unfinished run must not look like a success (the chunk chain uses afterany)
-                sys.exit(3)
+                # exits 0 so a normal mid-run chunk doesn't show as FAILED. If the LAST chunk
+                # ends unfinished, eval.sbatch refuses to start (no final.pt) and rerunning
+                # seeds.sh resumes training and resubmits the missing evaluations.
+                return
         epoch += 1
         ade = evaluate_ade(model, val_loader, device) if val_loader is not None else float("nan")
         save(epoch)

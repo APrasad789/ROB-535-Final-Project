@@ -7,16 +7,19 @@
 #SBATCH --partition=standard
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=24G
-#SBATCH --time=02:00:00
+#SBATCH --time=03:00:00
 #SBATCH --output=logs/%x_%j.out
 source $HOME/miniforge3/bin/activate av
 case "$POLICY" in *.pt) if [ ! -f "$POLICY" ]; then echo "model not found: $POLICY (training unfinished?)"; exit 1; fi;; esac
 PART=${PART:-0}; NPARTS=${NPARTS:-1}
-OUT=results/${NAME}_${AGENTS}.csv
-if [ "$NPARTS" -gt 1 ]; then OUT=results/${NAME}_${AGENTS}_p${PART}.csv; fi
+RESDIR=${RESDIR:-results/v2}     # metric v2 (path-based recovery). results/*.csv = old v1, frozen
+mkdir -p $RESDIR
+OUT=$RESDIR/${NAME}_${AGENTS}.csv
+if [ "$NPARTS" -gt 1 ]; then OUT=$RESDIR/${NAME}_${AGENTS}_p${PART}.csv; fi
 EXTRA=""
 if [ -n "$DRIFT" ]; then EXTRA="--drift_out $DRIFT"; fi
 GIFN=${GIFS:-10}; if [ "$PART" -ne 0 ]; then GIFN=0; fi     # GIFs from part 0 only
 python -m avproj.closed_loop --policy $POLICY --files "${FILES:-data/womd/val/*}" --agents $AGENTS \
     --out $OUT --num_scenarios ${NSCEN:-200} --part $PART --num_parts $NPARTS $EXTRA \
-    --gif_dir results/gifs_${NAME}_${AGENTS} --gif_n $GIFN
+    --poses_out results/poses/$(basename $RESDIR)/$(basename $OUT .csv).npz \
+    --gif_dir results/gifs_$(basename $RESDIR)_${NAME}_${AGENTS} --gif_n $GIFN

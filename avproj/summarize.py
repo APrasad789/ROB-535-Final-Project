@@ -34,6 +34,7 @@ def main():
     ap.add_argument("--out", default="results/tables/summary.csv")
     ap.add_argument("--n_boot", type=int, default=5000)
     ap.add_argument("--include_diagnostics", action="store_true")
+    ap.add_argument("--scenarios", default=None, help="e.g. 200: = only scenarios 200 and up")
     args = ap.parse_args()
     rng = np.random.default_rng(0)
 
@@ -64,6 +65,9 @@ def main():
         df = pd.concat([pd.read_csv(p) for p in f["whole"] + f["parts"]], ignore_index=True)
         if df.duplicated(KEY).any():
             raise SystemExit(f"{name}_{agents}: {int(df.duplicated(KEY).sum())} duplicate rollouts")
+        if args.scenarios:
+            lo, hi = (args.scenarios.split(":") + [""])[:2]
+            df = df[(df.scenario >= (int(lo) if lo else -1)) & (df.scenario < (int(hi) if hi else 10**9))]
         df["start"] = np.where((df.dlat == 0) & (df.dyaw == 0), "unperturbed", "perturbed")
         for start, g in list(df.groupby("start")) + [("all", df)]:
             scen = g.scenario.to_numpy()
@@ -76,6 +80,12 @@ def main():
             row["log_divergence_m"] = round(g.mean_log_divergence.mean(), 2)
             if "kinematic_infeasibility" in g:
                 row["kinematic_infeasibility"] = round(g.kinematic_infeasibility.mean(), 3)
+            if "progress_ratio" in g:
+                row["progress_ratio"] = round(pd.to_numeric(g.progress_ratio, errors="coerce").mean(), 3)
+            if "recovered_tangent" in g:
+                row["recovered_tangent_v1"] = round(g.recovered_tangent.mean(), 3)
+            if "start_collision" in g:
+                row["start_collision"] = round(g.start_collision.mean(), 3)
             rows.append(row)
     out = pd.DataFrame(rows).sort_values(["agents", "starts", "policy"])
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)

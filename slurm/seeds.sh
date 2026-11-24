@@ -2,7 +2,7 @@
 # Extra training seeds, fully chained:
 #   train(rule,seed) chunk 1 -> chunk 2 -> next rule/seed ...   (one GPU at a time)
 #   each finished model -> log + idm evaluation, 2 parts x 100 scenarios
-# Results: results/RULE${TAG}_sS_{log,idm}_p{0,1}.csv, models: runs/RULE${TAG}_sS/.
+# Results: results/v2/RULE${TAG}_sS_{log,idm}_p{0,1}.csv (metric v2), models: runs/RULE${TAG}_sS/.
 # Usage (repo root):  bash slurm/seeds.sh            (default: random clearance drift, seeds 1 2)
 #                     RULES="drift" SEEDS="3" bash slurm/seeds.sh
 # Ablations / variants (ENV = collision+off-road loss weight, TAG = extra name part,
@@ -23,17 +23,7 @@ for s in $SEEDS; do
   for r in $RULES; do
     name=${r}${TAG}_s${s}
     if [ -f runs/$name/final.pt ]; then
-      for a in log idm; do
-        for ((p=0; p<NPARTS; p++)); do
-          f=results/${name}_${a}_p${p}.csv
-          if [ ! -f $f ] && ! squeue -h -u $USER -o "%j %k" | grep -q "eval.*${name}_${a}_p${p}"; then
-            j=$(sbatch --parsable --job-name=eval --comment=${name}_${a}_p${p} \
-                --export=ALL,POLICY=runs/$name/final.pt,NAME=$name,AGENTS=$a,PART=$p,NPARTS=$NPARTS,NSCEN=$NSCEN,GIFS=0 \
-                slurm/eval.sbatch) || exit 1
-            echo "missing $f -> resubmitted eval: $j"
-          fi
-        done
-      done
+      for a in log idm; do GIFS=0 bash slurm/eval_parts.sh $name $a $NPARTS $NSCEN | grep -v "done already" ; done
       echo "skip training $name (already trained)"; continue
     fi
     for c in $(seq 1 $CHUNKS); do

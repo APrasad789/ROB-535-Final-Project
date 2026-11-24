@@ -17,9 +17,9 @@ python -m avproj.train --set smoke/sets/random.npz --out smoke/runs/random --val
     --epochs 1 --batch 16 --workers 0
 echo "== 4/5 closed loop with the trained model (+ drift logging)"
 python -m avproj.closed_loop --policy smoke/runs/random/final.pt --files "smoke/womd/*" --agents log \
-    --out smoke/results/random_log.csv --num_scenarios 1 --steps 20 --drift_out smoke/results/drift.npz
+    --out smoke/results/random_log.csv --num_scenarios 1 --steps 20 --drift_out smoke/results/drift.npz --poses_out smoke/results/poses_random.npz
 echo "== 5/5 drift rule + IDM agents"
 python -m avproj.select_sets --samples "smoke/samples/*.npz" --out smoke/sets --rules drift --drift smoke/results/drift.npz
 python -m avproj.closed_loop --policy constvel --files "smoke/womd/*" --agents idm \
-    --out smoke/results/constvel_idm.csv --num_scenarios 1 --steps 20
+    --out smoke/results/constvel_idm.csv --num_scenarios 1 --steps 20 --poses_out smoke/results/poses_constvel.npz
 echo "ALL SMOKE TESTS PASSED"

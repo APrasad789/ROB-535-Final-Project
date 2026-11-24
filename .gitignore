@@ -5,3 +5,4 @@ smoke/
 *.pt
 __pycache__/
 results/gifs*/
+results/poses/

@@ -34,6 +34,15 @@ KEY = ["scenario", "dlat", "dyaw"]
 METRICS = ("collision", "offroad", "recovered")
 
 
+def scenario_filter(spec):
+    """'200:' -> scenarios >= 200; ':200' -> < 200; '200:400' -> 200..399; None -> all."""
+    if not spec:
+        return lambda s: np.ones(len(s), bool)
+    lo, hi = (spec.split(":") + [""])[:2]
+    lo = int(lo) if lo else -1; hi = int(hi) if hi else 10**9
+    return lambda s: (np.asarray(s) >= lo) & (np.asarray(s) < hi)
+
+
 def find_runs(results, rule, agents):
     runs = {}
     for p in glob.glob(os.path.join(results, f"{rule}*_{agents}*.csv")):
@@ -61,7 +70,10 @@ def main():
     ap.add_argument("--agents", required=True)
     ap.add_argument("--rules", nargs="+", required=True)
     ap.add_argument("--starts", default="all", choices=["all", "perturbed", "unperturbed"])
-    ap.add_argument("--results", default="results")
+    ap.add_argument("--results", default="results/v2",
+                    help="results/v2 (200 scenarios), results/v2full (all), results (old v1 metric)")
+    ap.add_argument("--scenarios", default=None,
+                    help="scenario range, e.g. 200: = only scenarios 200 and up (not looked at before Nov 24)")
     ap.add_argument("--n_boot", type=int, default=10000)
     ap.add_argument("--min_seeds", type=int, default=3, help="no claims for rules with fewer seeds")
     ap.add_argument("--out", default=None)
@@ -84,6 +96,7 @@ def main():
     if args.starts != "all":
         unp = (common.get_level_values("dlat") == 0) & (common.get_level_values("dyaw") == 0)
         common = common[unp if args.starts == "unperturbed" else ~unp]
+    common = common[scenario_filter(args.scenarios)(common.get_level_values("scenario"))]
     common = common.sort_values()
     scen = common.get_level_values("scenario").to_numpy()
     uniq, inv = np.unique(scen, return_inverse=True)
@@ -92,7 +105,8 @@ def main():
     sizes = {r: len(v) for r, v in runs.items()}
     if min(sizes.values()) < args.min_seeds:
         print(f"NOTE: a rule has fewer than {args.min_seeds} seeds: its comparisons make no claims.")
-    print(f"agents={args.agents} starts={args.starts} rollouts={len(common)} scenarios={n_scen} "
+    print(f"results={args.results} scenario range={args.scenarios or 'all'} "
+          f"agents={args.agents} starts={args.starts} rollouts={len(common)} scenarios={n_scen} "
           f"seeds per rule: " + ", ".join(f"{r}={n}" for r, n in sizes.items()))
 
     # per-scenario event sums: rule -> metric -> array (n_seeds, n_scen)
@@ -159,9 +173,10 @@ def main():
     print(t1.to_string(index=False))
     print("\nRule differences (B - A), bootstrap over seeds and scenarios:")
     print(t2.to_string(index=False))
-    os.makedirs(os.path.join(args.results, "tables"), exist_ok=True)
-    path = args.out or os.path.join(args.results, "tables",
-                                    f"seeds_{args.agents}_{args.starts}_{'-'.join(args.rules)}.csv")
+    os.makedirs("results/tables", exist_ok=True)
+    path = args.out or os.path.join("results/tables",
+                                    f"seeds_{os.path.basename(args.results.rstrip('/'))}_{args.agents}_{args.starts}"
+                                    f"{'_sc' + args.scenarios.replace(':', '-') if args.scenarios else ''}_{'-'.join(args.rules)}.csv")
     t2.assign(agents=args.agents, starts=args.starts).to_csv(path, index=False)
     t1.to_csv(path.replace(".csv", "_per_rule.csv"), index=False)
     print(f"\nsaved {path} and {path.replace('.csv', '_per_rule.csv')}")

@@ -1,5 +1,12 @@
 """Closed-loop evaluation in Waymax (and drift logging for the drift rule).
 
+Metric version 2 (Nov 24): "recovered" is measured against the expert's PATH
+(avproj/pathmetric.py), the perturbed start itself is scored for collision/off-road,
+the ego history at a perturbed start is bent into the start pose exactly as in training,
+and route progress plus per-step poses are saved. The old time-matched recovery is kept
+as the column recovered_tangent. Drift logging (--drift_out) keeps the time-matched
+definition on purpose: it matches how training perturbations are defined.
+
 The policy drives the self-driving car (SDC) for --steps x 0.1 s from each of
 the paired starting perturbations. Other cars either replay their logs
 (--agents log) or react with IDM (--agents idm).
@@ -26,7 +33,8 @@ import torchvision  # noqa: F401,E402
 # whole machine, and on shared nodes that runs ~100x slower.
 torch.set_num_threads(int(os.environ.get("SLURM_CPUS_PER_TASK", "1")))
 from avproj.common import DT, HIST
-from avproj.perturb import curvature_bin, wrap
+from avproj.pathmetric import ExpertPath, PathTracker
+from avproj.perturb import curvature_bin, smoothstep, wrap
 from avproj.raster import render, world_to_ego
 from avproj.scene import iterate_states, to_numpy_scene, update_scene_from_sim
 
@@ -68,7 +76,9 @@ def make_sdc_offroad():
 
 
 def perturb_start(state, dlat, dyaw):
-    """Move the SDC sideways / rotate it at the current timestep."""
+    """Move the SDC sideways / rotate it at the current timestep, and bend its past
+    HIST positions into the new pose with the same smoothstep weights as training
+    (perturb.ego_trail), so the policy sees the input it was trained on."""
     import jax.numpy as jnp
     t = int(state.timestep)
     sdc = int(np.argmax(np.asarray(state.object_metadata.is_sdc)))
@@ -76,9 +86,14 @@ def perturb_start(state, dlat, dyaw):
     x, y, yaw = float(tr.x[sdc, t]), float(tr.y[sdc, t]), float(tr.yaw[sdc, t])
     speed = float(np.hypot(tr.vel_x[sdc, t], tr.vel_y[sdc, t]))
     nyaw = float(wrap(yaw + dyaw))
+    ox, oy = -np.sin(yaw) * dlat, np.cos(yaw) * dlat
+    ts = np.arange(max(0, t - HIST), t)
+    if len(ts) and (ox or oy):
+        w = smoothstep((ts - (t - HIST)) / HIST).astype(np.float32)
+        tr = tr.replace(x=tr.x.at[sdc, ts].add(w * ox), y=tr.y.at[sdc, ts].add(w * oy))
     tr = tr.replace(
-        x=tr.x.at[sdc, t].set(x - np.sin(yaw) * dlat),
-        y=tr.y.at[sdc, t].set(y + np.cos(yaw) * dlat),
+        x=tr.x.at[sdc, t].set(x + ox),
+        y=tr.y.at[sdc, t].set(y + oy),
         yaw=tr.yaw.at[sdc, t].set(nyaw),
         vel_x=tr.vel_x.at[sdc, t].set(speed * np.cos(nyaw)),
         vel_y=tr.vel_y.at[sdc, t].set(speed * np.sin(nyaw)))
@@ -137,7 +152,11 @@ def main():
     ap.add_argument("--part", type=int, default=0,
                     help="split the scenarios across jobs: this job takes every num_parts-th one")
     ap.add_argument("--num_parts", type=int, default=1)
+    ap.add_argument("--poses_out", help="save per-step SDC poses of every rollout (npz); "
+                    "default: results/poses/<csv name>.npz. Never commit these (Waymo-derived).")
     args = ap.parse_args()
+    if not args.poses_out:
+        args.poses_out = os.path.join("results", "poses", os.path.basename(args.out)[:-4] + ".npz")
 
     import jax
     common.patch_jax_for_waymax()
@@ -155,6 +174,7 @@ def main():
 
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
     rows, drift, gifs, t0 = [], [], 0, time.time()
+    poses_all, keys_all = [], []
     for si, state0 in enumerate(iterate_states(args.files, args.max_num_objects)):
         if si >= args.num_scenarios:
             break
@@ -162,11 +182,20 @@ def main():
             continue
         log = to_numpy_scene(state0)
         sdc = log["sdc"]
+        path = ExpertPath(log["x"][sdc], log["y"][sdc], log["valid"][sdc])
         for dlat, dyaw in STARTS:
             state = env.reset(state0)
             state, jnp = perturb_start(state, dlat, dyaw)
             t_start = int(state.timestep)
-            collided = offroad = False
+            # score the start pose itself (a start inside another car is a collision)
+            m0 = metrics_fn(state)
+            start_col, start_off = bool(m0["overlap"].value > 0), bool(offroad_fn(state))
+            collided, offroad = start_col, start_off
+            t_event = 0 if (start_col or start_off) else -1
+            st0 = state.sim_trajectory
+            pose0 = (float(st0.x[sdc, t_start]), float(st0.y[sdc, t_start]), float(st0.yaw[sdc, t_start]))
+            tracker = PathTracker(path, t_start, pose0)
+            traj = np.full((args.steps + 1, 3), np.nan, np.float32); traj[0] = pose0
             back_count, recovered, frames, kin, logdiv = 0, False, [], [], []
             for _ in range(args.steps):
                 t = int(state.timestep)
@@ -186,13 +215,18 @@ def main():
                                           valid=jnp.ones((1,), dtype=bool))
                 state = step_fn(state, action)
                 m = metrics_fn(state)
-                collided |= bool(m["overlap"].value > 0)
-                offroad |= bool(offroad_fn(state))
+                c_now, o_now = bool(m["overlap"].value > 0), bool(offroad_fn(state))
+                if (c_now or o_now) and t_event < 0:
+                    t_event = int(state.timestep) - t_start
+                collided |= c_now
+                offroad |= o_now
                 kin.append(float(m["kinematic_infeasibility"].value))
                 logdiv.append(float(m["log_divergence"].value))
                 tn = int(state.timestep)
                 st = state.sim_trajectory
                 npose = (float(st.x[sdc, tn]), float(st.y[sdc, tn]), float(st.yaw[sdc, tn]))
+                traj[tn - t_start] = npose
+                tracker.update(tn, npose)
                 lat, head = lateral_heading_error(log, tn, npose)
                 if args.drift_out and dlat == 0.0 and dyaw == 0.0:
                     drift.append((lat, head, curvature_bin(log, tn)))
@@ -203,27 +237,41 @@ def main():
                 if args.gif_dir and gifs < args.gif_n:
                     from waymax import visualization
                     frames.append(visualization.plot_simulator_state(state, use_log_traj=False))
-            success = recovered and not collided and not offroad
+            clean = not collided and not offroad
+            # v2: path-based. If the expert barely moves (no usable path direction), fall
+            # back to the time-matched check; path_ok = 0 marks those rollouts.
+            success = (tracker.recovered if path.ok else recovered) and clean
+            success_tangent = recovered and clean                 # v1: time-matched pose
+            prog = tracker.progress_ratio()
             rows.append([si, dlat, dyaw, args.agents, int(collided), int(offroad),
                          int(success), round(float(np.mean(logdiv)), 3),
-                         round(float(np.mean(kin)), 3)])
+                         round(float(np.mean(kin)), 3), int(success_tangent),
+                         int(start_col), int(start_off), tracker.t_recover, t_event,
+                         "" if np.isnan(prog) else round(prog, 3), int(path.ok)])
+            poses_all.append(traj); keys_all.append((si, dlat, dyaw))
             if frames:
                 from PIL import Image
                 os.makedirs(args.gif_dir, exist_ok=True)
                 ims = [Image.fromarray(f) for f in frames]
-                path = os.path.join(args.gif_dir, f"scen{si}_lat{dlat}_yaw{dyaw}.gif")
-                ims[0].save(path, save_all=True, append_images=ims[1:], duration=100, loop=0)
+                gif_path = os.path.join(args.gif_dir, f"scen{si}_lat{dlat}_yaw{dyaw}.gif")
+                ims[0].save(gif_path, save_all=True, append_images=ims[1:], duration=100, loop=0)
                 gifs += 1
         print(f"{si + 1} scenarios done, {time.time() - t0:.0f}s", flush=True)
 
     with open(args.out, "w", newline="") as f:
         wr = csv.writer(f)
         wr.writerow(["scenario", "dlat", "dyaw", "agents", "collision", "offroad",
-                     "recovered", "mean_log_divergence", "kinematic_infeasibility"])
+                     "recovered", "mean_log_divergence", "kinematic_infeasibility",
+                     "recovered_tangent", "start_collision", "start_offroad",
+                     "t_recover", "t_event", "progress_ratio", "path_ok"])
         wr.writerows(rows)
     r = np.array([row[4:7] for row in rows], float)
     print(f"collision {r[:,0].mean():.3f}  offroad {r[:,1].mean():.3f}  "
           f"recovered {r[:,2].mean():.3f}  ({len(rows)} rollouts) -> {args.out}")
+    if poses_all:
+        os.makedirs(os.path.dirname(args.poses_out) or ".", exist_ok=True)
+        np.savez_compressed(args.poses_out, poses=np.stack(poses_all),
+                            keys=np.array(keys_all, float), agents=args.agents, t_start=10)
     if args.drift_out and drift:
         d = np.array(drift)
         np.savez(args.drift_out, dlat=d[:, 0], dyaw=d[:, 1], curve=d[:, 2].astype(int))
