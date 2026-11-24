@@ -7,8 +7,14 @@ Reads results/POLICY_AGENTS.csv or results/POLICY_AGENTS_pK.csv.
 For every pair (A, B) and metric it reports:
   diff      = rate(B) - rate(A)  (negative collision/offroad diff = B is better)
   95% CI    = cluster bootstrap over scenarios (the 7 starts of one scenario are correlated)
-  p_mcnemar = exact McNemar test on discordant rollouts (b: A bad / B good, c: A good / B bad)
-  p_holm    = Holm-corrected p over all comparisons in the table
+  p_scen    = exact scenario-level sign-flip test: under "no difference", swapping the two
+              policies' outcomes for a WHOLE scenario (all 7 starts together) is equally
+              likely; every one of the 2^n swaps is counted exactly. (Rollout-level McNemar
+              treats the 7 starts as independent and overstates significance.)
+  p_holm    = Holm-corrected p_scen over all comparisons in the table
+  A_only / B_only = rollouts where only A / only B had the event (descriptive)
+This compares two specific trained MODELS. For claims about RULES across training
+seeds use avproj.seeds_table.
 Do NOT mix policies evaluated on different files (e.g. random_trainfiles): rows are
 matched on (scenario, dlat, dyaw) and would silently pair different scenes.
 """
@@ -20,7 +26,6 @@ import re
 
 import numpy as np
 import pandas as pd
-from scipy.stats import binomtest
 
 KEY = ["scenario", "dlat", "dyaw"]
 METRICS = ("collision", "offroad", "recovered")
@@ -45,6 +50,24 @@ def cluster_boot(a, b, scen, n_boot, rng):
     idx = rng.integers(0, len(s), size=(n_boot, len(s)))
     boots = s[idx].sum(1) / c[idx].sum(1)
     return np.percentile(boots, [2.5, 97.5])
+
+
+def scenario_flip_p(a, b, scen):
+    """Exact two-sided sign-flip test on per-scenario sums of (b - a)."""
+    d = pd.Series(b.astype(int) - a.astype(int)).groupby(scen).sum().to_numpy()
+    d = np.abs(d[d != 0]).astype(int)
+    if len(d) == 0:
+        return 1.0
+    off = int(d.sum())
+    dist = np.zeros(2 * off + 1); dist[off] = 1.0
+    for k in d:                           # convolve with 0.5 at -k and 0.5 at +k
+        new = np.zeros_like(dist)
+        new[: len(dist) - k] += 0.5 * dist[k:]
+        new[k:] += 0.5 * dist[: len(dist) - k]
+        dist = new
+    obs = abs(int((b.astype(int) - a.astype(int)).sum()))
+    vals = np.arange(-off, off + 1)
+    return float(min(1.0, dist[np.abs(vals) >= obs].sum()))
 
 
 def holm(p):
@@ -88,22 +111,24 @@ def main():
             a, b = A[m].to_numpy().astype(int), B[m].to_numpy().astype(int)
             n01 = int(((a == 1) & (b == 0)).sum())   # A had event, B did not
             n10 = int(((a == 0) & (b == 1)).sum())   # B had event, A did not
-            p = binomtest(n01, n01 + n10, 0.5).pvalue if n01 + n10 else 1.0
+            p = scenario_flip_p(a, b, scen)
             lo, hi = cluster_boot(a, b, scen, args.n_boot, rng)
             rows.append({"A": pa, "B": pb, "metric": m, "n": len(a),
                          "rate_A": round(a.mean(), 3), "rate_B": round(b.mean(), 3),
                          "diff_B_minus_A": round(b.mean() - a.mean(), 3),
                          "diff_95ci": f"[{lo:+.3f}, {hi:+.3f}]",
-                         "A_only": n01, "B_only": n10, "p_mcnemar": p})
+                         "A_only": n01, "B_only": n10, "p_scen": p})
     out = pd.DataFrame(rows)
-    out["p_holm"] = holm(out.p_mcnemar.to_numpy())
+    out["p_holm"] = holm(out.p_scen.to_numpy())
     out["sig"] = np.where(out.p_holm < 0.05, "*", "")
-    out["p_mcnemar"] = out.p_mcnemar.map(lambda x: f"{x:.2g}")
+    out["p_scen"] = out.p_scen.map(lambda x: f"{x:.2g}")
     out["p_holm"] = out.p_holm.map(lambda x: f"{x:.2g}")
     print(f"agents={args.agents} starts={args.starts} shared rollouts={len(common)} "
           f"scenarios={len(np.unique(scen))}")
     print(out.to_string(index=False))
-    path = args.out or os.path.join(args.results, f"paired_{args.agents}_{args.starts}.csv")
+    os.makedirs(os.path.join(args.results, "tables"), exist_ok=True)
+    path = args.out or os.path.join(args.results, "tables",
+                                    f"paired_{args.agents}_{args.starts}_{'-'.join(args.policies)}.csv")
     out.to_csv(path, index=False)
     print(f"saved {path}")
 

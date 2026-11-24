@@ -77,7 +77,10 @@ class ShardWriter:
         keys = self.buf[0].keys()
         arrays = {k: np.stack([np.asarray(r[k]) for r in self.buf]) for k in keys}
         path = os.path.join(self.out_dir, f"{self.prefix}_{self.n_shards:04d}.npz")
-        np.savez_compressed(path, **arrays)
+        tmp = path + ".tmp"   # write then rename: a killed job never leaves a partial .npz
+        with open(tmp, "wb") as fh:
+            np.savez_compressed(fh, **arrays)
+        os.replace(tmp, path)
         print(f"wrote {path} ({len(self.buf)} samples)", flush=True)
         self.buf, self.n_shards = [], self.n_shards + 1
 
@@ -94,12 +97,20 @@ def main():
     ap.add_argument("--part", type=int, default=0, help="this job's index (split work)")
     ap.add_argument("--num_parts", type=int, default=1)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--prefix", default="part", help="shard file prefix (use a new one when adding files to an existing pool)")
     args = ap.parse_args()
 
     files = sorted(glob.glob(args.files))[args.part::args.num_parts]
     print(f"{len(files)} files for part {args.part}/{args.num_parts}")
     rng = np.random.default_rng(args.seed + args.part)
-    writer = ShardWriter(args.out, args.shard_size, prefix=f"part{args.part}")
+    prefix = f"{args.prefix}{args.part}"
+    stale = glob.glob(os.path.join(args.out, f"{prefix}_*.npz")) + \
+        glob.glob(os.path.join(args.out, f"label_stats_{prefix}.json"))
+    for f in stale:            # a rerun of this part replaces its old shards instead of mixing with them
+        os.remove(f)
+    if stale:
+        print(f"removed {len(stale)} old files of part {prefix}")
+    writer = ShardWriter(args.out, args.shard_size, prefix=prefix)
     n_scen, n_clean, n_cand, t0 = 0, 0, 0, time.time()
     rejected, tried_per_bin, kept_per_bin = Counter(), Counter(), Counter()
 
@@ -152,7 +163,7 @@ def main():
         stats = {"tried": tried, "kept": n_cand, "rejected": dict(rejected),
                  "kept_fraction_per_bin": {int(b): round(kept_per_bin[b] / n, 3)
                                            for b, n in sorted(tried_per_bin.items())}}
-        path = os.path.join(args.out, f"label_stats_part{args.part}.json")
+        path = os.path.join(args.out, f"label_stats_{prefix}.json")
         with open(path, "w") as f:
             json.dump(stats, f, indent=1)
         print(f"label stats -> {path}")

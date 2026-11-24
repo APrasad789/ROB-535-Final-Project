@@ -1,58 +1,87 @@
-"""Combine evaluation CSVs into one table with 95% confidence intervals.
+"""Combine evaluation CSVs into one table with scenario-level 95% confidence intervals.
 
-  python -m avproj.summarize --csv results/*.csv --out results/summary.csv
-File names must look like NAME_AGENTS.csv (e.g. random_log.csv).
+  python -m avproj.summarize --csv results/*.csv --out results/tables/summary.csv
+
+Input files must look like NAME_AGENTS.csv or NAME_AGENTS_pK.csv (split evaluations).
+Files that aren't rollout CSVs (paired/seeds tables, summaries) are skipped. Training-file
+diagnostics (*_trainfiles) are left out unless --include_diagnostics is given.
+Intervals: percentile bootstrap over scenarios (a scenario's 7 starts are correlated, so
+treating rollouts as independent gives intervals about half as wide as they should be).
+A one-policy interval can't show that two policies differ: use paired.py / seeds_table.py.
 """
 import argparse
 import os
+import re
 
-import pandas as pd
 import numpy as np
+import pandas as pd
+
+KEY = ["scenario", "dlat", "dyaw"]
+NEEDED = {"scenario", "dlat", "dyaw", "agents", "collision", "offroad", "recovered"}
 
 
-def wilson(k, n, z=1.96):
-    if n == 0:
-        return (np.nan, np.nan)
-    p = k / n
-    den = 1 + z * z / n
-    mid = (p + z * z / (2 * n)) / den
-    half = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / den
-    return (mid - half, mid + half)
+def cluster_ci(values, scen, n_boot, rng):
+    s = pd.Series(values.astype(float)).groupby(scen).agg(["sum", "count"])
+    sm, ct = s["sum"].to_numpy(), s["count"].to_numpy()
+    idx = rng.integers(0, len(sm), size=(n_boot, len(sm)))
+    boots = sm[idx].sum(1) / ct[idx].sum(1)
+    return np.percentile(boots, [2.5, 97.5])
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--csv", nargs="+", required=True)
-    ap.add_argument("--out", default="results/summary.csv")
+    ap.add_argument("--out", default="results/tables/summary.csv")
+    ap.add_argument("--n_boot", type=int, default=5000)
+    ap.add_argument("--include_diagnostics", action="store_true")
     args = ap.parse_args()
-    import re
-    frames = {}
+    rng = np.random.default_rng(0)
+
+    files = {}
     for path in args.csv:
         base = os.path.basename(path)
-        if base.startswith("summary"):
+        if not base.endswith(".csv"):
             continue
-        # results/NAME_AGENTS.csv or results/NAME_AGENTS_pK.csv (split evaluations)
-        stem = re.sub(r"_p\d+$", "", base[:-4])
-        frames.setdefault(stem, []).append(pd.read_csv(path))
+        df = pd.read_csv(path, nrows=1)
+        if not NEEDED.issubset(df.columns):
+            print(f"skipping {path} (not a rollout CSV)")
+            continue
+        m = re.fullmatch(r"(.+)_(log|idm)(?:_p(\d+))?\.csv", base)
+        if not m:
+            print(f"skipping {path} (name is not NAME_AGENTS[_pK].csv)")
+            continue
+        name, agents, part = m.group(1), m.group(2), m.group(3)
+        if name.endswith("_trainfiles") and not args.include_diagnostics:
+            print(f"skipping {path} (training-file diagnostic)")
+            continue
+        files.setdefault((name, agents), {"whole": [], "parts": []})["parts" if part else "whole"].append(path)
+
     rows = []
-    for stem, parts in frames.items():
-        df = pd.concat(parts, ignore_index=True)
-        policy = stem.rsplit("_", 1)[0]
+    for (name, agents), f in sorted(files.items()):
+        if f["whole"] and f["parts"]:
+            raise SystemExit(f"{name}_{agents}: both a whole CSV and split parts exist; "
+                             f"delete one set (they would be counted twice)")
+        df = pd.concat([pd.read_csv(p) for p in f["whole"] + f["parts"]], ignore_index=True)
+        if df.duplicated(KEY).any():
+            raise SystemExit(f"{name}_{agents}: {int(df.duplicated(KEY).sum())} duplicate rollouts")
         df["start"] = np.where((df.dlat == 0) & (df.dyaw == 0), "unperturbed", "perturbed")
         for start, g in list(df.groupby("start")) + [("all", df)]:
-            n = len(g)
-            row = {"policy": policy, "agents": g.agents.iloc[0], "starts": start, "rollouts": n}
+            scen = g.scenario.to_numpy()
+            row = {"policy": name, "agents": agents, "starts": start, "rollouts": len(g),
+                   "scenarios": len(np.unique(scen))}
             for m in ("collision", "offroad", "recovered"):
-                k = int(g[m].sum())
-                lo, hi = wilson(k, n)
-                row[m] = round(k / n, 3)
+                lo, hi = cluster_ci(g[m].to_numpy(), scen, args.n_boot, rng)
+                row[m] = round(g[m].mean(), 3)
                 row[f"{m}_95ci"] = f"[{lo:.3f}, {hi:.3f}]"
             row["log_divergence_m"] = round(g.mean_log_divergence.mean(), 2)
+            if "kinematic_infeasibility" in g:
+                row["kinematic_infeasibility"] = round(g.kinematic_infeasibility.mean(), 3)
             rows.append(row)
     out = pd.DataFrame(rows).sort_values(["agents", "starts", "policy"])
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
     out.to_csv(args.out, index=False)
     print(out.to_string(index=False))
+    print(f"saved {args.out}")
 
 
 if __name__ == "__main__":

@@ -13,6 +13,6 @@ if [ -z "$AFTER" ] && [ ! -f "$POL" ]; then echo "model not found: $POL"; exit 1
 DEP=""; if [ -n "$AFTER" ]; then DEP="--dependency=afterok:$AFTER"; fi
 mkdir -p logs results
 for ((p=0; p<NPARTS; p++)); do
-  j=$(sbatch --parsable $DEP --export=ALL,POLICY=$POL,NAME=$OUT,AGENTS=$AGENTS,PART=$p,NPARTS=$NPARTS,NSCEN=$NSCEN,GIFS=${GIFS:-10} slurm/eval.sbatch) || exit 1
+  j=$(sbatch --parsable $DEP --comment=${OUT}_${AGENTS}_p${p} --export=ALL,POLICY=$POL,NAME=$OUT,AGENTS=$AGENTS,PART=$p,NPARTS=$NPARTS,NSCEN=$NSCEN,GIFS=${GIFS:-10} slurm/eval.sbatch) || exit 1
   echo "eval $OUT/$AGENTS part $p/$NPARTS: $j"
 done

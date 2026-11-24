@@ -9,6 +9,7 @@ import csv
 import glob
 import math
 import os
+import sys
 import time
 
 import numpy as np
@@ -123,6 +124,8 @@ def main():
     val_loader = None
     if args.val:
         vf, vr = rows_all_clean(args.val)
+        if not vf or sum(len(v) for v in vr.values()) == 0:
+            raise SystemExit(f"--val {args.val!r} matched no validation samples (an empty set would report ADE 0.0)")
         val_loader = DataLoader(ShardStream(vf, vr, shuffle=False, seed=0),
                                 batch_size=args.batch, num_workers=args.workers)
 
@@ -142,6 +145,13 @@ def main():
     epoch, step = 0, 0
     if os.path.exists(ckpt_path):
         ck = torch.load(ckpt_path, map_location=device)
+        # refuse to continue a run that was started with different settings
+        keys = ("set", "env_weight", "seed", "epochs", "lr", "batch", "past_dropout", "recovery_weight")
+        old = ck.get("args", {})
+        diff = {k: (old.get(k), getattr(args, k)) for k in keys if k in old and old.get(k) != getattr(args, k)}
+        if diff:
+            raise SystemExit(f"{ckpt_path} was trained with different settings (saved, now): {diff}. "
+                             f"Use a new --out folder.")
         model.load_state_dict(ck["model"]); opt.load_state_dict(ck["opt"])
         epoch, step = ck["epoch"], ck["step"]
         if "sched" in ck:
@@ -149,9 +159,11 @@ def main():
         print(f"Resumed from epoch {epoch}, step {step}")
 
     def save(ep):
+        tmp = ckpt_path + ".tmp"   # write then rename, so a killed job never leaves a half-written file
         torch.save({"model": model.state_dict(), "opt": opt.state_dict(),
                     "sched": sched.state_dict(), "epoch": ep, "step": step,
-                    "args": vars(args)}, ckpt_path)
+                    "args": vars(args)}, tmp)
+        os.replace(tmp, ckpt_path)
 
     log_path = os.path.join(args.out, "log.csv")
     while epoch < args.epochs:
@@ -175,7 +187,9 @@ def main():
             if (time.time() - start) / 60 > args.time_limit_min:
                 save(epoch)   # mid-epoch: the next run restarts this epoch
                 print("Time limit reached. Checkpoint saved. Run the same command again to continue.")
-                return
+                # non-zero on purpose: evaluations wait with afterok on the last chunk, so an
+                # unfinished run must not look like a success (the chunk chain uses afterany)
+                sys.exit(3)
         epoch += 1
         ade = evaluate_ade(model, val_loader, device) if val_loader is not None else float("nan")
         save(epoch)
@@ -187,7 +201,8 @@ def main():
             wr.writerow([epoch, *(totals / max(nb, 1)).round(4), round(ade, 3)])
         print(f"== epoch {epoch} done, val ADE {ade:.3f} m", flush=True)
 
-    torch.save({"model": model.state_dict()}, os.path.join(args.out, "final.pt"))
+    torch.save({"model": model.state_dict(), "args": vars(args)}, os.path.join(args.out, "final.pt.tmp"))
+    os.replace(os.path.join(args.out, "final.pt.tmp"), os.path.join(args.out, "final.pt"))
     open(os.path.join(args.out, "DONE"), "w").close()
     print("TRAINING COMPLETE")
 
