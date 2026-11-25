@@ -3,9 +3,11 @@
 # The script resumes from runs/RULE/last.pt automatically.
 # Optional: EXTRA="--recovery_weight 0.5" adds training flags.
 # Usage (repo root):  sbatch --export=RULE=random,ENV=1 slurm/train.sbatch
+# A40s (spgpu) only: the gpu partition's V100s (sm_70) have no kernels in the CUDA 13
+# PyTorch builds pip installs now ("CUDA error: no kernel image is available").
 #SBATCH --job-name=train
 #SBATCH --account=rob535_navarch565_f26_class
-#SBATCH --partition=spgpu,gpu
+#SBATCH --partition=spgpu
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=40G
