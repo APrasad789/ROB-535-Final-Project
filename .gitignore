@@ -6,3 +6,7 @@ smoke/
 __pycache__/
 results/gifs*/
 results/poses/
+data
+runs
+results/*.npz
+/*.png
