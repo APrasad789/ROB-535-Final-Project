@@ -1,0 +1,10 @@
+A,B,metric,seeds_A,seeds_B,rollouts,diff_B_minus_A,diff_95ci,p_boot,seed_pair_range,p_holm,claim,agents,starts
+random,clearance,collision,0 1 2 3 4,0 1 2,1200,-0.006,"[-0.030, +0.019]",0.65,"[-0.028, +0.018]",1,,log,perturbed
+random,clearance,offroad,0 1 2 3 4,0 1 2,1200,-0.014,"[-0.033, +0.005]",0.14,"[-0.031, -0.002]",1,,log,perturbed
+random,clearance,recovered,0 1 2 3 4,0 1 2,1200,-0.021,"[-0.051, +0.010]",0.19,"[-0.052, +0.017]",1,,log,perturbed
+random,drift,collision,0 1 2 3 4,0 1 2 3 4,1200,-0.002,"[-0.026, +0.022]",0.87,"[-0.033, +0.028]",1,,log,perturbed
+random,drift,offroad,0 1 2 3 4,0 1 2 3 4,1200,-0.011,"[-0.031, +0.008]",0.27,"[-0.043, +0.008]",1,,log,perturbed
+random,drift,recovered,0 1 2 3 4,0 1 2 3 4,1200,0.02,"[-0.009, +0.049]",0.18,"[-0.020, +0.067]",1,,log,perturbed
+clearance,drift,collision,0 1 2,0 1 2 3 4,1200,0.004,"[-0.021, +0.028]",0.78,"[-0.021, +0.025]",1,,log,perturbed
+clearance,drift,offroad,0 1 2,0 1 2 3 4,1200,0.003,"[-0.020, +0.024]",0.79,"[-0.022, +0.019]",1,,log,perturbed
+clearance,drift,recovered,0 1 2,0 1 2 3 4,1200,0.041,"[+0.011, +0.071]",0.011,"[+0.008, +0.073]",0.095,,log,perturbed

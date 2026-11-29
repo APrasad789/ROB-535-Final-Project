@@ -1,0 +1,4 @@
+A,B,metric,seeds_A,seeds_B,rollouts,diff_B_minus_A,diff_95ci,p_boot,seed_pair_range,p_holm,claim,agents,starts
+random,drift,collision,0 1 2 3 4,0 1 2 3 4,2370,0.008,"[-0.007, +0.024]",0.28,"[-0.015, +0.030]",0.71,,idm,perturbed
+random,drift,offroad,0 1 2 3 4,0 1 2 3 4,2370,-0.01,"[-0.028, +0.008]",0.27,"[-0.046, +0.020]",0.71,,idm,perturbed
+random,drift,recovered,0 1 2 3 4,0 1 2 3 4,2370,0.015,"[-0.010, +0.038]",0.24,"[-0.027, +0.056]",0.71,,idm,perturbed
