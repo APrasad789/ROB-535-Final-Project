@@ -1,0 +1,19 @@
+A,B,metric,seeds_A,seeds_B,rollouts,diff_B_minus_A,diff_95ci,p_boot,seed_pair_range,p_holm,claim,agents,starts
+none,none_env1,collision,0 1 2,0 1 2,1200,0.002,"[-0.023, +0.026]",0.89,"[-0.013, +0.014]",1,,idm,perturbed
+none,none_env1,offroad,0 1 2,0 1 2,1200,0.012,"[-0.021, +0.044]",0.46,"[-0.014, +0.037]",1,,idm,perturbed
+none,none_env1,recovered,0 1 2,0 1 2,1200,0.004,"[-0.018, +0.027]",0.72,"[-0.012, +0.023]",1,,idm,perturbed
+none,random_env0,collision,0 1 2,0 1 2,1200,-0.044,"[-0.076, -0.013]",0.0062,"[-0.068, -0.030]",0.06,,idm,perturbed
+none,random_env0,offroad,0 1 2,0 1 2,1200,-0.094,"[-0.132, -0.058]",0,"[-0.131, -0.057]",0,yes,idm,perturbed
+none,random_env0,recovered,0 1 2,0 1 2,1200,0.138,"[+0.099, +0.178]",0,"[+0.107, +0.159]",0,yes,idm,perturbed
+none,random,collision,0 1 2,0 3 4,1200,-0.021,"[-0.049, +0.007]",0.14,"[-0.033, -0.003]",1,,idm,perturbed
+none,random,offroad,0 1 2,0 3 4,1200,-0.094,"[-0.129, -0.060]",0,"[-0.121, -0.062]",0,yes,idm,perturbed
+none,random,recovered,0 1 2,0 3 4,1200,0.124,"[+0.089, +0.161]",0,"[+0.096, +0.140]",0,yes,idm,perturbed
+none_env1,random_env0,collision,0 1 2,0 1 2,1200,-0.046,"[-0.079, -0.013]",0.006,"[-0.077, -0.023]",0.06,,idm,perturbed
+none_env1,random_env0,offroad,0 1 2,0 1 2,1200,-0.106,"[-0.138, -0.075]",0,"[-0.124, -0.087]",0,yes,idm,perturbed
+none_env1,random_env0,recovered,0 1 2,0 1 2,1200,0.134,"[+0.094, +0.175]",0,"[+0.096, +0.158]",0,yes,idm,perturbed
+none_env1,random,collision,0 1 2,0 3 4,1200,-0.023,"[-0.052, +0.007]",0.13,"[-0.042, +0.005]",1,,idm,perturbed
+none_env1,random,offroad,0 1 2,0 3 4,1200,-0.105,"[-0.134, -0.077]",0,"[-0.114, -0.092]",0,yes,idm,perturbed
+none_env1,random,recovered,0 1 2,0 3 4,1200,0.12,"[+0.083, +0.159]",0,"[+0.085, +0.139]",0,yes,idm,perturbed
+random_env0,random,collision,0 1 2,0 3 4,1200,0.023,"[-0.006, +0.054]",0.13,"[+0.003, +0.060]",1,,idm,perturbed
+random_env0,random,offroad,0 1 2,0 3 4,1200,0.0,"[-0.023, +0.025]",1,"[-0.019, +0.024]",1,,idm,perturbed
+random_env0,random,recovered,0 1 2,0 3 4,1200,-0.014,"[-0.049, +0.022]",0.45,"[-0.051, +0.021]",1,,idm,perturbed
