@@ -1,0 +1,191 @@
+section,claim,agents,starts,scenario_set,metric,value,ci_lo,ci_hi,p_boot,seeds,rollouts,note,source
+main,none rate,idm,perturbed,results/v2,collision,0.3447,0.3008,0.3897,0.0,none=3,1200.0,,avproj.contrast none:+1
+main,none rate,idm,perturbed,results/v2,offroad,0.3239,0.2767,0.3689,0.0,none=3,1200.0,,avproj.contrast none:+1
+main,none rate,idm,perturbed,results/v2,recovered,0.1069,0.0886,0.1258,0.0,none=3,1200.0,,avproj.contrast none:+1
+main_clean_starts,"none rate, unperturbed starts",idm,unperturbed,results/v2,collision,0.2983,0.2417,0.355,0.0,none=3,200.0,,avproj.contrast none:+1
+main_clean_starts,"none rate, unperturbed starts",idm,unperturbed,results/v2,offroad,0.1633,0.105,0.225,0.0,none=3,200.0,,avproj.contrast none:+1
+main_clean_starts,"none rate, unperturbed starts",idm,unperturbed,results/v2,recovered,0.5233,0.4566,0.5917,0.0,none=3,200.0,,avproj.contrast none:+1
+main,random rate,idm,perturbed,results/v2,collision,0.3168,0.2728,0.3652,0.0,random=5,1200.0,,avproj.contrast random:+1
+main,random rate,idm,perturbed,results/v2,offroad,0.2275,0.1852,0.2713,0.0,random=5,1200.0,,avproj.contrast random:+1
+main,random rate,idm,perturbed,results/v2,recovered,0.2367,0.2022,0.2703,0.0,random=5,1200.0,,avproj.contrast random:+1
+main_clean_starts,"random rate, unperturbed starts",idm,unperturbed,results/v2,collision,0.239,0.187,0.297,0.0,random=5,200.0,,avproj.contrast random:+1
+main_clean_starts,"random rate, unperturbed starts",idm,unperturbed,results/v2,offroad,0.111,0.076,0.149,0.0,random=5,200.0,,avproj.contrast random:+1
+main_clean_starts,"random rate, unperturbed starts",idm,unperturbed,results/v2,recovered,0.634,0.575,0.692,0.0,random=5,200.0,,avproj.contrast random:+1
+main,clearance rate,idm,perturbed,results/v2,collision,0.3169,0.2711,0.3658,0.0,clearance=3,1200.0,,avproj.contrast clearance:+1
+main,clearance rate,idm,perturbed,results/v2,offroad,0.2161,0.1753,0.2586,0.0,clearance=3,1200.0,,avproj.contrast clearance:+1
+main,clearance rate,idm,perturbed,results/v2,recovered,0.2039,0.175,0.2336,0.0,clearance=3,1200.0,,avproj.contrast clearance:+1
+main_clean_starts,"clearance rate, unperturbed starts",idm,unperturbed,results/v2,collision,0.2333,0.1816,0.2917,0.0,clearance=3,200.0,,avproj.contrast clearance:+1
+main_clean_starts,"clearance rate, unperturbed starts",idm,unperturbed,results/v2,offroad,0.0767,0.0417,0.1167,0.0,clearance=3,200.0,,avproj.contrast clearance:+1
+main_clean_starts,"clearance rate, unperturbed starts",idm,unperturbed,results/v2,recovered,0.6567,0.59,0.7183,0.0,clearance=3,200.0,,avproj.contrast clearance:+1
+main,drift rate,idm,perturbed,results/v2,collision,0.3078,0.2617,0.3565,0.0,drift=5,1200.0,,avproj.contrast drift:+1
+main,drift rate,idm,perturbed,results/v2,offroad,0.2158,0.173,0.2597,0.0,drift=5,1200.0,,avproj.contrast drift:+1
+main,drift rate,idm,perturbed,results/v2,recovered,0.256,0.2185,0.2953,0.0,drift=5,1200.0,,avproj.contrast drift:+1
+main_clean_starts,"drift rate, unperturbed starts",idm,unperturbed,results/v2,collision,0.232,0.18,0.288,0.0,drift=5,200.0,,avproj.contrast drift:+1
+main_clean_starts,"drift rate, unperturbed starts",idm,unperturbed,results/v2,offroad,0.098,0.063,0.137,0.0,drift=5,200.0,,avproj.contrast drift:+1
+main_clean_starts,"drift rate, unperturbed starts",idm,unperturbed,results/v2,recovered,0.634,0.574,0.692,0.0,drift=5,200.0,,avproj.contrast drift:+1
+main,random - none,idm,perturbed,results/v2,collision,-0.0279,-0.0543,-0.0023,0.0344,random=5; none=3,1200.0,Holm-corrected claims: seeds_table --rules none random clearance drift,avproj.contrast random:+1 none:-1
+main,random - none,idm,perturbed,results/v2,offroad,-0.0964,-0.1297,-0.0653,0.0,random=5; none=3,1200.0,Holm-corrected claims: seeds_table --rules none random clearance drift,avproj.contrast random:+1 none:-1
+main,random - none,idm,perturbed,results/v2,recovered,0.1297,0.0976,0.1618,0.0,random=5; none=3,1200.0,Holm-corrected claims: seeds_table --rules none random clearance drift,avproj.contrast random:+1 none:-1
+main,clearance - none,idm,perturbed,results/v2,collision,-0.0278,-0.0553,-0.0006,0.0464,clearance=3; none=3,1200.0,Holm-corrected claims: seeds_table --rules none random clearance drift,avproj.contrast clearance:+1 none:-1
+main,clearance - none,idm,perturbed,results/v2,offroad,-0.1078,-0.1445,-0.0728,0.0,clearance=3; none=3,1200.0,Holm-corrected claims: seeds_table --rules none random clearance drift,avproj.contrast clearance:+1 none:-1
+main,clearance - none,idm,perturbed,results/v2,recovered,0.0969,0.0678,0.1278,0.0,clearance=3; none=3,1200.0,Holm-corrected claims: seeds_table --rules none random clearance drift,avproj.contrast clearance:+1 none:-1
+main,drift - none,idm,perturbed,results/v2,collision,-0.0369,-0.0644,-0.0109,0.0032,drift=5; none=3,1200.0,Holm-corrected claims: seeds_table --rules none random clearance drift,avproj.contrast drift:+1 none:-1
+main,drift - none,idm,perturbed,results/v2,offroad,-0.1081,-0.1449,-0.0738,0.0,drift=5; none=3,1200.0,Holm-corrected claims: seeds_table --rules none random clearance drift,avproj.contrast drift:+1 none:-1
+main,drift - none,idm,perturbed,results/v2,recovered,0.1491,0.1125,0.1876,0.0,drift=5; none=3,1200.0,Holm-corrected claims: seeds_table --rules none random clearance drift,avproj.contrast drift:+1 none:-1
+secondary,drift - clearance,idm,perturbed,results/v2,collision,-0.0091,-0.033,0.0143,0.426,drift=5; clearance=3,1200.0,exploratory; scenarios 0-199,avproj.contrast drift:+1 clearance:-1
+secondary,drift - clearance,idm,perturbed,results/v2,offroad,-0.0003,-0.0247,0.023,0.9864,drift=5; clearance=3,1200.0,exploratory; scenarios 0-199,avproj.contrast drift:+1 clearance:-1
+secondary,drift - clearance,idm,perturbed,results/v2,recovered,0.0521,0.0219,0.0848,0.0024,drift=5; clearance=3,1200.0,exploratory; scenarios 0-199,avproj.contrast drift:+1 clearance:-1
+secondary,random - clearance,idm,perturbed,results/v2,collision,-0.0001,-0.0234,0.0235,0.982,random=5; clearance=3,1200.0,exploratory; scenarios 0-199,avproj.contrast random:+1 clearance:-1
+secondary,random - clearance,idm,perturbed,results/v2,offroad,0.0114,-0.0112,0.0328,0.3144,random=5; clearance=3,1200.0,exploratory; scenarios 0-199,avproj.contrast random:+1 clearance:-1
+secondary,random - clearance,idm,perturbed,results/v2,recovered,0.0328,0.0041,0.0609,0.0256,random=5; clearance=3,1200.0,exploratory; scenarios 0-199,avproj.contrast random:+1 clearance:-1
+secondary,drift - random,idm,perturbed,results/v2,collision,-0.009,-0.0328,0.0142,0.4232,drift=5; random=5,1200.0,exploratory; scenarios 0-199,avproj.contrast drift:+1 random:-1
+secondary,drift - random,idm,perturbed,results/v2,offroad,-0.0117,-0.031,0.007,0.2264,drift=5; random=5,1200.0,exploratory; scenarios 0-199,avproj.contrast drift:+1 random:-1
+secondary,drift - random,idm,perturbed,results/v2,recovered,0.0193,-0.0087,0.0492,0.1756,drift=5; random=5,1200.0,exploratory; scenarios 0-199,avproj.contrast drift:+1 random:-1
+ablation,none_long - none (compute-matched baseline),idm,perturbed,results/v2,collision,-0.0139,-0.0378,0.0086,0.2188,none_long=3; none=3,1200.0,,avproj.contrast none_long:+1 none:-1
+ablation,none_long - none (compute-matched baseline),idm,perturbed,results/v2,offroad,-0.0258,-0.0581,0.0069,0.1144,none_long=3; none=3,1200.0,,avproj.contrast none_long:+1 none:-1
+ablation,none_long - none (compute-matched baseline),idm,perturbed,results/v2,recovered,0.0208,-0.0031,0.0461,0.0856,none_long=3; none=3,1200.0,,avproj.contrast none_long:+1 none:-1
+ablation,none_env1 - none (extra losses only),idm,perturbed,results/v2,collision,0.0017,-0.0244,0.0261,0.8936,none_env1=3; none=3,1200.0,,avproj.contrast none_env1:+1 none:-1
+ablation,none_env1 - none (extra losses only),idm,perturbed,results/v2,offroad,0.0117,-0.02,0.0453,0.4804,none_env1=3; none=3,1200.0,,avproj.contrast none_env1:+1 none:-1
+ablation,none_env1 - none (extra losses only),idm,perturbed,results/v2,recovered,0.0042,-0.0178,0.0272,0.7144,none_env1=3; none=3,1200.0,,avproj.contrast none_env1:+1 none:-1
+ablation,random_env0 - none (perturbations only),idm,perturbed,results/v2,collision,-0.0442,-0.0756,-0.0133,0.0032,random_env0=3; none=3,1200.0,,avproj.contrast random_env0:+1 none:-1
+ablation,random_env0 - none (perturbations only),idm,perturbed,results/v2,offroad,-0.0939,-0.1306,-0.0586,0.0,random_env0=3; none=3,1200.0,,avproj.contrast random_env0:+1 none:-1
+ablation,random_env0 - none (perturbations only),idm,perturbed,results/v2,recovered,0.1383,0.1,0.1778,0.0,random_env0=3; none=3,1200.0,,avproj.contrast random_env0:+1 none:-1
+ablation,random_env0 - none_long (perturbations vs matched compute),idm,perturbed,results/v2,collision,-0.0303,-0.0603,-0.0006,0.048,random_env0=3; none_long=3,1200.0,,avproj.contrast random_env0:+1 none_long:-1
+ablation,random_env0 - none_long (perturbations vs matched compute),idm,perturbed,results/v2,offroad,-0.0681,-0.0958,-0.0414,0.0,random_env0=3; none_long=3,1200.0,,avproj.contrast random_env0:+1 none_long:-1
+ablation,random_env0 - none_long (perturbations vs matched compute),idm,perturbed,results/v2,recovered,0.1175,0.0783,0.1586,0.0,random_env0=3; none_long=3,1200.0,,avproj.contrast random_env0:+1 none_long:-1
+ablation,random - random_env0 (losses on top of perturbations),idm,perturbed,results/v2,collision,0.0163,-0.0114,0.0453,0.244,random=5; random_env0=3,1200.0,,avproj.contrast random:+1 random_env0:-1
+ablation,random - random_env0 (losses on top of perturbations),idm,perturbed,results/v2,offroad,-0.0025,-0.0244,0.0203,0.7896,random=5; random_env0=3,1200.0,,avproj.contrast random:+1 random_env0:-1
+ablation,random - random_env0 (losses on top of perturbations),idm,perturbed,results/v2,recovered,-0.0086,-0.0393,0.0238,0.5644,random=5; random_env0=3,1200.0,,avproj.contrast random:+1 random_env0:-1
+ablation,none_long rate,idm,perturbed,results/v2,collision,0.3308,0.2875,0.3775,0.0,none_long=3,1200.0,,avproj.contrast none_long:+1
+ablation,none_long rate,idm,perturbed,results/v2,offroad,0.2981,0.2567,0.3425,0.0,none_long=3,1200.0,,avproj.contrast none_long:+1
+ablation,none_long rate,idm,perturbed,results/v2,recovered,0.1278,0.1033,0.1539,0.0,none_long=3,1200.0,,avproj.contrast none_long:+1
+ablation,none_env1 rate,idm,perturbed,results/v2,collision,0.3464,0.3011,0.3942,0.0,none_env1=3,1200.0,,avproj.contrast none_env1:+1
+ablation,none_env1 rate,idm,perturbed,results/v2,offroad,0.3356,0.2933,0.38,0.0,none_env1=3,1200.0,,avproj.contrast none_env1:+1
+ablation,none_env1 rate,idm,perturbed,results/v2,recovered,0.1111,0.0894,0.1342,0.0,none_env1=3,1200.0,,avproj.contrast none_env1:+1
+ablation,random_env0 rate,idm,perturbed,results/v2,collision,0.3006,0.2525,0.3514,0.0,random_env0=3,1200.0,,avproj.contrast random_env0:+1
+ablation,random_env0 rate,idm,perturbed,results/v2,offroad,0.23,0.1861,0.2767,0.0,random_env0=3,1200.0,,avproj.contrast random_env0:+1
+ablation,random_env0 rate,idm,perturbed,results/v2,recovered,0.2453,0.205,0.2856,0.0,random_env0=3,1200.0,,avproj.contrast random_env0:+1
+scaling,none_x24 rate,idm,perturbed,results/v2,collision,0.3456,0.3,0.3928,0.0,none_x24=3,1200.0,,avproj.contrast none_x24:+1
+scaling,none_x24 rate,idm,perturbed,results/v2,offroad,0.3056,0.2544,0.36,0.0,none_x24=3,1200.0,,avproj.contrast none_x24:+1
+scaling,none_x24 rate,idm,perturbed,results/v2,recovered,0.1147,0.0928,0.1375,0.0,none_x24=3,1200.0,,avproj.contrast none_x24:+1
+scaling,random_x24 rate,idm,perturbed,results/v2,collision,0.3044,0.2511,0.3625,0.0,random_x24=3,1200.0,,avproj.contrast random_x24:+1
+scaling,random_x24 rate,idm,perturbed,results/v2,offroad,0.2219,0.1783,0.2658,0.0,random_x24=3,1200.0,,avproj.contrast random_x24:+1
+scaling,random_x24 rate,idm,perturbed,results/v2,recovered,0.2328,0.1942,0.2725,0.0,random_x24=3,1200.0,,avproj.contrast random_x24:+1
+scaling,drift_x24 rate,idm,perturbed,results/v2,collision,0.3,0.2503,0.3536,0.0,drift_x24=3,1200.0,,avproj.contrast drift_x24:+1
+scaling,drift_x24 rate,idm,perturbed,results/v2,offroad,0.2256,0.1836,0.2694,0.0,drift_x24=3,1200.0,,avproj.contrast drift_x24:+1
+scaling,drift_x24 rate,idm,perturbed,results/v2,recovered,0.2617,0.225,0.2989,0.0,drift_x24=3,1200.0,,avproj.contrast drift_x24:+1
+scaling,"change in random - none gap, 24 vs 8 files",idm,perturbed,results/v2,collision,-0.0132,-0.0574,0.0338,0.5504,random_x24=3; none_x24=3; random=5; none=3,1200.0,,avproj.contrast random_x24:+1 none_x24:-1 random:-1 none:+1
+scaling,"change in random - none gap, 24 vs 8 files",idm,perturbed,results/v2,offroad,0.0128,-0.0407,0.0628,0.6368,random_x24=3; none_x24=3; random=5; none=3,1200.0,,avproj.contrast random_x24:+1 none_x24:-1 random:-1 none:+1
+scaling,"change in random - none gap, 24 vs 8 files",idm,perturbed,results/v2,recovered,-0.0117,-0.0515,0.0281,0.5584,random_x24=3; none_x24=3; random=5; none=3,1200.0,,avproj.contrast random_x24:+1 none_x24:-1 random:-1 none:+1
+scaling,"change in drift - none gap, 24 vs 8 files",idm,perturbed,results/v2,collision,-0.0087,-0.0477,0.0324,0.68,drift_x24=3; none_x24=3; drift=5; none=3,1200.0,,avproj.contrast drift_x24:+1 none_x24:-1 drift:-1 none:+1
+scaling,"change in drift - none gap, 24 vs 8 files",idm,perturbed,results/v2,offroad,0.0281,-0.0241,0.0749,0.2892,drift_x24=3; none_x24=3; drift=5; none=3,1200.0,,avproj.contrast drift_x24:+1 none_x24:-1 drift:-1 none:+1
+scaling,"change in drift - none gap, 24 vs 8 files",idm,perturbed,results/v2,recovered,-0.0021,-0.0397,0.0338,0.922,drift_x24=3; none_x24=3; drift=5; none=3,1200.0,,avproj.contrast drift_x24:+1 none_x24:-1 drift:-1 none:+1
+main,none rate,log,perturbed,results/v2,collision,0.4486,0.4008,0.4972,0.0,none=3,1200.0,,avproj.contrast none:+1
+main,none rate,log,perturbed,results/v2,offroad,0.3153,0.2653,0.362,0.0,none=3,1200.0,,avproj.contrast none:+1
+main,none rate,log,perturbed,results/v2,recovered,0.1019,0.0833,0.1208,0.0,none=3,1200.0,,avproj.contrast none:+1
+main_clean_starts,"none rate, unperturbed starts",log,unperturbed,results/v2,collision,0.3617,0.29,0.435,0.0,none=3,200.0,,avproj.contrast none:+1
+main_clean_starts,"none rate, unperturbed starts",log,unperturbed,results/v2,offroad,0.17,0.1117,0.235,0.0,none=3,200.0,,avproj.contrast none:+1
+main_clean_starts,"none rate, unperturbed starts",log,unperturbed,results/v2,recovered,0.4717,0.38,0.555,0.0,none=3,200.0,,avproj.contrast none:+1
+main,random rate,log,perturbed,results/v2,collision,0.364,0.3165,0.4138,0.0,random=5,1200.0,,avproj.contrast random:+1
+main,random rate,log,perturbed,results/v2,offroad,0.2265,0.1842,0.2693,0.0,random=5,1200.0,,avproj.contrast random:+1
+main,random rate,log,perturbed,results/v2,recovered,0.2193,0.187,0.2538,0.0,random=5,1200.0,,avproj.contrast random:+1
+main_clean_starts,"random rate, unperturbed starts",log,unperturbed,results/v2,collision,0.263,0.213,0.318,0.0,random=5,200.0,,avproj.contrast random:+1
+main_clean_starts,"random rate, unperturbed starts",log,unperturbed,results/v2,offroad,0.104,0.069,0.141,0.0,random=5,200.0,,avproj.contrast random:+1
+main_clean_starts,"random rate, unperturbed starts",log,unperturbed,results/v2,recovered,0.626,0.566,0.683,0.0,random=5,200.0,,avproj.contrast random:+1
+main,clearance rate,log,perturbed,results/v2,collision,0.3583,0.3108,0.4097,0.0,clearance=3,1200.0,,avproj.contrast clearance:+1
+main,clearance rate,log,perturbed,results/v2,offroad,0.2128,0.1725,0.255,0.0,clearance=3,1200.0,,avproj.contrast clearance:+1
+main,clearance rate,log,perturbed,results/v2,recovered,0.1986,0.1675,0.23,0.0,clearance=3,1200.0,,avproj.contrast clearance:+1
+main_clean_starts,"clearance rate, unperturbed starts",log,unperturbed,results/v2,collision,0.2783,0.22,0.3417,0.0,clearance=3,200.0,,avproj.contrast clearance:+1
+main_clean_starts,"clearance rate, unperturbed starts",log,unperturbed,results/v2,offroad,0.08,0.0433,0.12,0.0,clearance=3,200.0,,avproj.contrast clearance:+1
+main_clean_starts,"clearance rate, unperturbed starts",log,unperturbed,results/v2,recovered,0.62,0.555,0.6817,0.0,clearance=3,200.0,,avproj.contrast clearance:+1
+main,drift rate,log,perturbed,results/v2,collision,0.3618,0.3127,0.4148,0.0,drift=5,1200.0,,avproj.contrast drift:+1
+main,drift rate,log,perturbed,results/v2,offroad,0.2153,0.1723,0.2587,0.0,drift=5,1200.0,,avproj.contrast drift:+1
+main,drift rate,log,perturbed,results/v2,recovered,0.2393,0.2042,0.2745,0.0,drift=5,1200.0,,avproj.contrast drift:+1
+main_clean_starts,"drift rate, unperturbed starts",log,unperturbed,results/v2,collision,0.267,0.217,0.323,0.0,drift=5,200.0,,avproj.contrast drift:+1
+main_clean_starts,"drift rate, unperturbed starts",log,unperturbed,results/v2,offroad,0.102,0.068,0.14,0.0,drift=5,200.0,,avproj.contrast drift:+1
+main_clean_starts,"drift rate, unperturbed starts",log,unperturbed,results/v2,recovered,0.615,0.556,0.671,0.0,drift=5,200.0,,avproj.contrast drift:+1
+main,random - none,log,perturbed,results/v2,collision,-0.0846,-0.1187,-0.0479,0.0004,random=5; none=3,1200.0,Holm-corrected claims: seeds_table --rules none random clearance drift,avproj.contrast random:+1 none:-1
+main,random - none,log,perturbed,results/v2,offroad,-0.0888,-0.1225,-0.0547,0.0,random=5; none=3,1200.0,Holm-corrected claims: seeds_table --rules none random clearance drift,avproj.contrast random:+1 none:-1
+main,random - none,log,perturbed,results/v2,recovered,0.1174,0.0866,0.1497,0.0,random=5; none=3,1200.0,Holm-corrected claims: seeds_table --rules none random clearance drift,avproj.contrast random:+1 none:-1
+main,clearance - none,log,perturbed,results/v2,collision,-0.0903,-0.1247,-0.0544,0.0,clearance=3; none=3,1200.0,Holm-corrected claims: seeds_table --rules none random clearance drift,avproj.contrast clearance:+1 none:-1
+main,clearance - none,log,perturbed,results/v2,offroad,-0.1025,-0.1381,-0.0669,0.0,clearance=3; none=3,1200.0,Holm-corrected claims: seeds_table --rules none random clearance drift,avproj.contrast clearance:+1 none:-1
+main,clearance - none,log,perturbed,results/v2,recovered,0.0967,0.068,0.1278,0.0,clearance=3; none=3,1200.0,Holm-corrected claims: seeds_table --rules none random clearance drift,avproj.contrast clearance:+1 none:-1
+main,drift - none,log,perturbed,results/v2,collision,-0.0868,-0.1224,-0.0499,0.0,drift=5; none=3,1200.0,Holm-corrected claims: seeds_table --rules none random clearance drift,avproj.contrast drift:+1 none:-1
+main,drift - none,log,perturbed,results/v2,offroad,-0.0999,-0.1361,-0.0647,0.0,drift=5; none=3,1200.0,Holm-corrected claims: seeds_table --rules none random clearance drift,avproj.contrast drift:+1 none:-1
+main,drift - none,log,perturbed,results/v2,recovered,0.1374,0.1047,0.1719,0.0,drift=5; none=3,1200.0,Holm-corrected claims: seeds_table --rules none random clearance drift,avproj.contrast drift:+1 none:-1
+secondary,drift - clearance,log,perturbed,results/v2,collision,0.0035,-0.0207,0.0283,0.7888,drift=5; clearance=3,1200.0,exploratory; scenarios 0-199,avproj.contrast drift:+1 clearance:-1
+secondary,drift - clearance,log,perturbed,results/v2,offroad,0.0026,-0.0195,0.0253,0.8144,drift=5; clearance=3,1200.0,exploratory; scenarios 0-199,avproj.contrast drift:+1 clearance:-1
+secondary,drift - clearance,log,perturbed,results/v2,recovered,0.0407,0.0117,0.0722,0.008,drift=5; clearance=3,1200.0,exploratory; scenarios 0-199,avproj.contrast drift:+1 clearance:-1
+secondary,random - clearance,log,perturbed,results/v2,collision,0.0057,-0.019,0.0306,0.6544,random=5; clearance=3,1200.0,exploratory; scenarios 0-199,avproj.contrast random:+1 clearance:-1
+secondary,random - clearance,log,perturbed,results/v2,offroad,0.0137,-0.0052,0.0329,0.1452,random=5; clearance=3,1200.0,exploratory; scenarios 0-199,avproj.contrast random:+1 clearance:-1
+secondary,random - clearance,log,perturbed,results/v2,recovered,0.0207,-0.0098,0.0516,0.1748,random=5; clearance=3,1200.0,exploratory; scenarios 0-199,avproj.contrast random:+1 clearance:-1
+secondary,drift - random,log,perturbed,results/v2,collision,-0.0022,-0.026,0.0218,0.8324,drift=5; random=5,1200.0,exploratory; scenarios 0-199,avproj.contrast drift:+1 random:-1
+secondary,drift - random,log,perturbed,results/v2,offroad,-0.0112,-0.0317,0.0082,0.2636,drift=5; random=5,1200.0,exploratory; scenarios 0-199,avproj.contrast drift:+1 random:-1
+secondary,drift - random,log,perturbed,results/v2,recovered,0.02,-0.0083,0.0498,0.1632,drift=5; random=5,1200.0,exploratory; scenarios 0-199,avproj.contrast drift:+1 random:-1
+ablation,none_long - none (compute-matched baseline),log,perturbed,results/v2,collision,-0.0161,-0.0425,0.0106,0.2272,none_long=3; none=3,1200.0,,avproj.contrast none_long:+1 none:-1
+ablation,none_long - none (compute-matched baseline),log,perturbed,results/v2,offroad,-0.015,-0.0542,0.0258,0.4608,none_long=3; none=3,1200.0,,avproj.contrast none_long:+1 none:-1
+ablation,none_long - none (compute-matched baseline),log,perturbed,results/v2,recovered,0.0147,-0.0089,0.0381,0.1968,none_long=3; none=3,1200.0,,avproj.contrast none_long:+1 none:-1
+ablation,none_env1 - none (extra losses only),log,perturbed,results/v2,collision,0.0028,-0.0228,0.0289,0.864,none_env1=3; none=3,1200.0,,avproj.contrast none_env1:+1 none:-1
+ablation,none_env1 - none (extra losses only),log,perturbed,results/v2,offroad,0.0053,-0.0269,0.0411,0.7936,none_env1=3; none=3,1200.0,,avproj.contrast none_env1:+1 none:-1
+ablation,none_env1 - none (extra losses only),log,perturbed,results/v2,recovered,0.0094,-0.0131,0.0322,0.3896,none_env1=3; none=3,1200.0,,avproj.contrast none_env1:+1 none:-1
+ablation,random_env0 - none (perturbations only),log,perturbed,results/v2,collision,-0.0958,-0.1322,-0.0575,0.0,random_env0=3; none=3,1200.0,,avproj.contrast random_env0:+1 none:-1
+ablation,random_env0 - none (perturbations only),log,perturbed,results/v2,offroad,-0.0839,-0.1222,-0.0458,0.0,random_env0=3; none=3,1200.0,,avproj.contrast random_env0:+1 none:-1
+ablation,random_env0 - none (perturbations only),log,perturbed,results/v2,recovered,0.1192,0.0867,0.1536,0.0,random_env0=3; none=3,1200.0,,avproj.contrast random_env0:+1 none:-1
+ablation,random_env0 - none_long (perturbations vs matched compute),log,perturbed,results/v2,collision,-0.0797,-0.1153,-0.0456,0.0,random_env0=3; none_long=3,1200.0,,avproj.contrast random_env0:+1 none_long:-1
+ablation,random_env0 - none_long (perturbations vs matched compute),log,perturbed,results/v2,offroad,-0.0689,-0.1042,-0.0336,0.0008,random_env0=3; none_long=3,1200.0,,avproj.contrast random_env0:+1 none_long:-1
+ablation,random_env0 - none_long (perturbations vs matched compute),log,perturbed,results/v2,recovered,0.1044,0.0694,0.1428,0.0,random_env0=3; none_long=3,1200.0,,avproj.contrast random_env0:+1 none_long:-1
+ablation,random - random_env0 (losses on top of perturbations),log,perturbed,results/v2,collision,0.0112,-0.0137,0.0362,0.352,random=5; random_env0=3,1200.0,,avproj.contrast random:+1 random_env0:-1
+ablation,random - random_env0 (losses on top of perturbations),log,perturbed,results/v2,offroad,-0.0049,-0.0281,0.0191,0.6648,random=5; random_env0=3,1200.0,,avproj.contrast random:+1 random_env0:-1
+ablation,random - random_env0 (losses on top of perturbations),log,perturbed,results/v2,recovered,-0.0018,-0.0325,0.0279,0.9092,random=5; random_env0=3,1200.0,,avproj.contrast random:+1 random_env0:-1
+ablation,none_long rate,log,perturbed,results/v2,collision,0.4325,0.3867,0.4817,0.0,none_long=3,1200.0,,avproj.contrast none_long:+1
+ablation,none_long rate,log,perturbed,results/v2,offroad,0.3003,0.2536,0.3494,0.0,none_long=3,1200.0,,avproj.contrast none_long:+1
+ablation,none_long rate,log,perturbed,results/v2,recovered,0.1167,0.0917,0.1419,0.0,none_long=3,1200.0,,avproj.contrast none_long:+1
+ablation,none_env1 rate,log,perturbed,results/v2,collision,0.4514,0.4056,0.4997,0.0,none_env1=3,1200.0,,avproj.contrast none_env1:+1
+ablation,none_env1 rate,log,perturbed,results/v2,offroad,0.3206,0.2783,0.3639,0.0,none_env1=3,1200.0,,avproj.contrast none_env1:+1
+ablation,none_env1 rate,log,perturbed,results/v2,recovered,0.1114,0.0889,0.135,0.0,none_env1=3,1200.0,,avproj.contrast none_env1:+1
+ablation,random_env0 rate,log,perturbed,results/v2,collision,0.3528,0.3042,0.405,0.0,random_env0=3,1200.0,,avproj.contrast random_env0:+1
+ablation,random_env0 rate,log,perturbed,results/v2,offroad,0.2314,0.1875,0.2783,0.0,random_env0=3,1200.0,,avproj.contrast random_env0:+1
+ablation,random_env0 rate,log,perturbed,results/v2,recovered,0.2211,0.1853,0.2567,0.0,random_env0=3,1200.0,,avproj.contrast random_env0:+1
+scaling,none_x24 rate,log,perturbed,results/v2,collision,0.4419,0.3967,0.4875,0.0,none_x24=3,1200.0,,avproj.contrast none_x24:+1
+scaling,none_x24 rate,log,perturbed,results/v2,offroad,0.2947,0.2461,0.3458,0.0,none_x24=3,1200.0,,avproj.contrast none_x24:+1
+scaling,none_x24 rate,log,perturbed,results/v2,recovered,0.1111,0.0881,0.1367,0.0,none_x24=3,1200.0,,avproj.contrast none_x24:+1
+scaling,random_x24 rate,log,perturbed,results/v2,collision,0.3294,0.2805,0.3814,0.0,random_x24=3,1200.0,,avproj.contrast random_x24:+1
+scaling,random_x24 rate,log,perturbed,results/v2,offroad,0.2167,0.1733,0.2606,0.0,random_x24=3,1200.0,,avproj.contrast random_x24:+1
+scaling,random_x24 rate,log,perturbed,results/v2,recovered,0.2325,0.1953,0.2711,0.0,random_x24=3,1200.0,,avproj.contrast random_x24:+1
+scaling,drift_x24 rate,log,perturbed,results/v2,collision,0.3297,0.2825,0.3808,0.0,drift_x24=3,1200.0,,avproj.contrast drift_x24:+1
+scaling,drift_x24 rate,log,perturbed,results/v2,offroad,0.2217,0.1803,0.265,0.0,drift_x24=3,1200.0,,avproj.contrast drift_x24:+1
+scaling,drift_x24 rate,log,perturbed,results/v2,recovered,0.2506,0.2114,0.2892,0.0,drift_x24=3,1200.0,,avproj.contrast drift_x24:+1
+scaling,"change in random - none gap, 24 vs 8 files",log,perturbed,results/v2,collision,-0.0279,-0.0694,0.0132,0.1904,random_x24=3; none_x24=3; random=5; none=3,1200.0,,avproj.contrast random_x24:+1 none_x24:-1 random:-1 none:+1
+scaling,"change in random - none gap, 24 vs 8 files",log,perturbed,results/v2,offroad,0.0107,-0.0408,0.0576,0.6608,random_x24=3; none_x24=3; random=5; none=3,1200.0,,avproj.contrast random_x24:+1 none_x24:-1 random:-1 none:+1
+scaling,"change in random - none gap, 24 vs 8 files",log,perturbed,results/v2,recovered,0.004,-0.0377,0.0451,0.8576,random_x24=3; none_x24=3; random=5; none=3,1200.0,,avproj.contrast random_x24:+1 none_x24:-1 random:-1 none:+1
+scaling,"change in drift - none gap, 24 vs 8 files",log,perturbed,results/v2,collision,-0.0254,-0.0674,0.0152,0.2364,drift_x24=3; none_x24=3; drift=5; none=3,1200.0,,avproj.contrast drift_x24:+1 none_x24:-1 drift:-1 none:+1
+scaling,"change in drift - none gap, 24 vs 8 files",log,perturbed,results/v2,offroad,0.0269,-0.0217,0.0711,0.2576,drift_x24=3; none_x24=3; drift=5; none=3,1200.0,,avproj.contrast drift_x24:+1 none_x24:-1 drift:-1 none:+1
+scaling,"change in drift - none gap, 24 vs 8 files",log,perturbed,results/v2,recovered,0.0021,-0.0391,0.0437,0.92,drift_x24=3; none_x24=3; drift=5; none=3,1200.0,,avproj.contrast drift_x24:+1 none_x24:-1 drift:-1 none:+1
+headline,drift - random (PRIMARY),idm,perturbed,results/v2full scen 200:,collision,0.0084,-0.0068,0.0243,0.2768,drift=5; random=5,2370.0,"primary, fixed Nov 24 before results; Holm over 3 metrics in seeds_table",avproj.contrast drift:+1 random:-1
+headline,drift - random (PRIMARY),idm,perturbed,results/v2full scen 200:,offroad,-0.0098,-0.0278,0.0075,0.2772,drift=5; random=5,2370.0,"primary, fixed Nov 24 before results; Holm over 3 metrics in seeds_table",avproj.contrast drift:+1 random:-1
+headline,drift - random (PRIMARY),idm,perturbed,results/v2full scen 200:,recovered,0.0145,-0.0094,0.0384,0.236,drift=5; random=5,2370.0,"primary, fixed Nov 24 before results; Holm over 3 metrics in seeds_table",avproj.contrast drift:+1 random:-1
+headline,random rate,idm,perturbed,results/v2full scen 200:,collision,0.3041,0.2694,0.3402,0.0,random=5,2370.0,,avproj.contrast random:+1
+headline,random rate,idm,perturbed,results/v2full scen 200:,offroad,0.2215,0.191,0.2535,0.0,random=5,2370.0,,avproj.contrast random:+1
+headline,random rate,idm,perturbed,results/v2full scen 200:,recovered,0.2432,0.2186,0.2688,0.0,random=5,2370.0,,avproj.contrast random:+1
+headline,drift rate,idm,perturbed,results/v2full scen 200:,collision,0.3125,0.2765,0.3486,0.0,drift=5,2370.0,,avproj.contrast drift:+1
+headline,drift rate,idm,perturbed,results/v2full scen 200:,offroad,0.2117,0.1809,0.2441,0.0,drift=5,2370.0,,avproj.contrast drift:+1
+headline,drift rate,idm,perturbed,results/v2full scen 200:,recovered,0.2577,0.2284,0.2876,0.0,drift=5,2370.0,,avproj.contrast drift:+1
+headline,"drift - random, all ~595 scenarios",idm,perturbed,results/v2full,collision,0.0026,-0.0113,0.0162,0.7024,drift=5; random=5,3570.0,,avproj.contrast drift:+1 random:-1
+headline,"drift - random, all ~595 scenarios",idm,perturbed,results/v2full,offroad,-0.0104,-0.0264,0.0049,0.1856,drift=5; random=5,3570.0,,avproj.contrast drift:+1 random:-1
+headline,"drift - random, all ~595 scenarios",idm,perturbed,results/v2full,recovered,0.0161,-0.0063,0.038,0.1572,drift=5; random=5,3570.0,,avproj.contrast drift:+1 random:-1
+labels,"candidate labels kept, 8 training files",,,,kept_fraction,0.5179,,,,,,fixed value,data/samples/train/label_stats_part*.json (Ankur): kept 88055 of 170022
+labels,"rejected: no convergence, 8 files",,,,share_of_candidates,0.2798,,,,,,fixed value,same files
+labels,"rejected: hits agent, 8 files",,,,share_of_candidates,0.0853,,,,,,fixed value,same files
+labels,"rejected: leaves road, 8 files",,,,share_of_candidates,0.0765,,,,,,fixed value,same files
+labels,"rejected: lateral acceleration (rounding artifact, review issue 12), 8 files",,,,share_of_candidates,0.0405,,,,,,fixed value,same files
+labels,"candidate labels kept, all 24 files",,,,kept_fraction,0.5175,,,,,,fixed value,"Mason, Dec 2: label_stats over 24 files: kept 268413 of 518652"
+labels,"rejected: no convergence, 24 files",,,,share_of_candidates,0.2812,,,,,,fixed value,same
+labels,"rejected: hits agent, 24 files",,,,share_of_candidates,0.0838,,,,,,fixed value,same
+labels,"rejected: leaves road, 24 files",,,,share_of_candidates,0.0765,,,,,,fixed value,same
+labels,"rejected: lateral acceleration, 24 files",,,,share_of_candidates,0.0409,,,,,,fixed value,same
+drift,round-2 set overlap with round 1 (recovery samples),,,,fraction,0.385,,,,,,fixed value,"select_sets drift2 vs drift, Nov 24"
+drift,resample of round 1 overlap with round 1 (selection-noise baseline),,,,fraction,0.404,,,,,,fixed value,"select_sets drift --seed 1 vs drift, Nov 24"
+drift,random model mean |lateral drift| (m),,,,meters,0.613,,,,,,fixed value,results/drift_random.npz
+drift,drift model mean |lateral drift| (m),,,,meters,0.603,,,,,,fixed value,results/drift_drift.npz
+drift,random model drift beyond +/-1.5 m (clipped into edge bins),,,,fraction,0.093,,,,,,fixed value,results/drift_random.npz
+drift,random model drift beyond +/-0.6 rad,,,,fraction,0.021,,,,,,fixed value,results/drift_random.npz
