@@ -1,0 +1,64 @@
+"""Interval for a contrast of RULES, e.g. the change in a gap between two conditions.
+
+  python -m avproj.contrast --agents idm --starts perturbed \
+      --terms random_x24:+1 none_x24:-1 random:-1 none:+1
+  = (random_x24 - none_x24) - (random - none): does 3x data change the recovery-training gain?
+
+Each term is RULE:WEIGHT. A rule's runs are found exactly as in seeds_table (RULE = seed 0,
+RULE_sN = seed N) in --results (default results/v2). The estimate is sum(weight * mean rate
+over the rule's seeds). The 95% interval is a bootstrap that resamples each rule's training
+seeds and the shared scenarios (the 7 starts of a scenario stay together), so it includes
+both training noise and scenario noise. Only rollouts shared by every run are used.
+"""
+import argparse
+
+import numpy as np
+
+from avproj.seeds_table import METRICS, find_runs, scenario_filter
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--agents", required=True)
+    ap.add_argument("--terms", nargs="+", required=True, help="RULE:WEIGHT, e.g. random_x24:+1")
+    ap.add_argument("--starts", default="all", choices=["all", "perturbed", "unperturbed"])
+    ap.add_argument("--results", default="results/v2")
+    ap.add_argument("--scenarios", default=None)
+    ap.add_argument("--n_boot", type=int, default=10000)
+    args = ap.parse_args()
+    rng = np.random.default_rng(0)
+
+    terms = [(t.rsplit(":", 1)[0], float(t.rsplit(":", 1)[1])) for t in args.terms]
+    runs = {r: find_runs(args.results, r, args.agents) for r, _ in terms}
+    common = None
+    for by_seed in runs.values():
+        for df in by_seed.values():
+            common = df.index if common is None else common.intersection(df.index)
+    if args.starts != "all":
+        unp = (common.get_level_values("dlat") == 0) & (common.get_level_values("dyaw") == 0)
+        common = common[unp if args.starts == "unperturbed" else ~unp]
+    common = common[scenario_filter(args.scenarios)(common.get_level_values("scenario"))].sort_values()
+    uniq, inv = np.unique(common.get_level_values("scenario").to_numpy(), return_inverse=True)
+    counts = np.bincount(inv, minlength=len(uniq)).astype(float)
+    w = np.stack([np.bincount(rng.integers(0, len(uniq), len(uniq)), minlength=len(uniq))
+                  for _ in range(args.n_boot)]).astype(float)
+    tot = w @ counts
+    print(f"results={args.results} agents={args.agents} starts={args.starts} "
+          f"rollouts={len(common)} scenarios={len(uniq)}")
+    print("seeds: " + ", ".join(f"{r}={len(runs[r])}" for r, _ in terms))
+    for m in METRICS:
+        est, boot = 0.0, np.zeros(args.n_boot)
+        for r, wt in terms:
+            sums = np.stack([np.bincount(inv, weights=df.loc[common, m].to_numpy(float), minlength=len(uniq))
+                             for df in runs[r].values()])                 # (seeds, scenarios)
+            est += wt * (sums.sum(1) / counts.sum()).mean()
+            per_seed = (sums @ w.T) / tot                                   # (seeds, n_boot)
+            pick = rng.integers(0, len(sums), size=(args.n_boot, len(sums)))
+            boot += wt * np.take_along_axis(per_seed.T, pick, 1).mean(1)
+        lo, hi = np.percentile(boot, [2.5, 97.5])
+        p = min(1.0, 2 * min((boot <= 0).mean(), (boot >= 0).mean()))
+        print(f"{m:10s} contrast {est:+.3f}  95% CI [{lo:+.3f}, {hi:+.3f}]  p_boot {p:.2g}")
+
+
+if __name__ == "__main__":
+    main()
