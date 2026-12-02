@@ -40,9 +40,11 @@ def compute(terms, agents, results="results/v2", starts="all", scenarios=None,
         common = common[unp if starts == "unperturbed" else ~unp]
     common = common[scenario_filter(scenarios)(common.get_level_values("scenario"))].sort_values()
     uniq, inv = np.unique(common.get_level_values("scenario").to_numpy(), return_inverse=True)
+    if len(uniq) == 0:
+        raise SystemExit(f"no shared rollouts for {terms} ({results}, {agents}, starts={starts}, scenarios={scenarios})")
     counts = np.bincount(inv, minlength=len(uniq)).astype(float)
-    w = np.stack([np.bincount(rng.integers(0, len(uniq), len(uniq)), minlength=len(uniq))
-                  for _ in range(n_boot)]).astype(float)
+    # bootstrap scenario counts in one vectorized draw (the same as resampling scenarios)
+    w = rng.multinomial(len(uniq), np.full(len(uniq), 1.0 / len(uniq)), size=n_boot).astype(float)
     tot = w @ counts
     out = {}
     for m in metrics:
