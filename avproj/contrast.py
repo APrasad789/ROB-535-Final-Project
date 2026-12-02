@@ -16,6 +16,51 @@ import numpy as np
 
 from avproj.seeds_table import METRICS, find_runs, scenario_filter
 
+_RUNS = {}
+
+
+def load_runs(results, rule, agents):
+    key = (results, rule, agents)
+    if key not in _RUNS:
+        _RUNS[key] = find_runs(results, rule, agents)
+    return _RUNS[key]
+
+
+def compute(terms, agents, results="results/v2", starts="all", scenarios=None,
+            n_boot=10000, seed=0, metrics=METRICS):
+    """terms: list of (rule, weight). Returns (info, {metric: (est, lo, hi, p)})."""
+    rng = np.random.default_rng(seed)
+    runs = {r: load_runs(results, r, agents) for r, _ in terms}
+    common = None
+    for by_seed in runs.values():
+        for df in by_seed.values():
+            common = df.index if common is None else common.intersection(df.index)
+    if starts != "all":
+        unp = (common.get_level_values("dlat") == 0) & (common.get_level_values("dyaw") == 0)
+        common = common[unp if starts == "unperturbed" else ~unp]
+    common = common[scenario_filter(scenarios)(common.get_level_values("scenario"))].sort_values()
+    uniq, inv = np.unique(common.get_level_values("scenario").to_numpy(), return_inverse=True)
+    counts = np.bincount(inv, minlength=len(uniq)).astype(float)
+    w = np.stack([np.bincount(rng.integers(0, len(uniq), len(uniq)), minlength=len(uniq))
+                  for _ in range(n_boot)]).astype(float)
+    tot = w @ counts
+    out = {}
+    for m in metrics:
+        est, boot = 0.0, np.zeros(n_boot)
+        for r, wt in terms:
+            sums = np.stack([np.bincount(inv, weights=df.loc[common, m].to_numpy(float), minlength=len(uniq))
+                             for df in runs[r].values()])                 # (seeds, scenarios)
+            est += wt * (sums.sum(1) / counts.sum()).mean()
+            per_seed = (sums @ w.T) / tot                                   # (seeds, n_boot)
+            pick = rng.integers(0, len(sums), size=(n_boot, len(sums)))
+            boot += wt * np.take_along_axis(per_seed.T, pick, 1).mean(1)
+        lo, hi = np.percentile(boot, [2.5, 97.5])
+        p = min(1.0, 2 * min((boot <= 0).mean(), (boot >= 0).mean()))
+        out[m] = (est, lo, hi, p)
+    info = {"rollouts": len(common), "scenarios": len(uniq),
+            "seeds": "; ".join(f"{r}={len(runs[r])}" for r, _ in terms)}
+    return info, out
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -26,37 +71,12 @@ def main():
     ap.add_argument("--scenarios", default=None)
     ap.add_argument("--n_boot", type=int, default=10000)
     args = ap.parse_args()
-    rng = np.random.default_rng(0)
-
     terms = [(t.rsplit(":", 1)[0], float(t.rsplit(":", 1)[1])) for t in args.terms]
-    runs = {r: find_runs(args.results, r, args.agents) for r, _ in terms}
-    common = None
-    for by_seed in runs.values():
-        for df in by_seed.values():
-            common = df.index if common is None else common.intersection(df.index)
-    if args.starts != "all":
-        unp = (common.get_level_values("dlat") == 0) & (common.get_level_values("dyaw") == 0)
-        common = common[unp if args.starts == "unperturbed" else ~unp]
-    common = common[scenario_filter(args.scenarios)(common.get_level_values("scenario"))].sort_values()
-    uniq, inv = np.unique(common.get_level_values("scenario").to_numpy(), return_inverse=True)
-    counts = np.bincount(inv, minlength=len(uniq)).astype(float)
-    w = np.stack([np.bincount(rng.integers(0, len(uniq), len(uniq)), minlength=len(uniq))
-                  for _ in range(args.n_boot)]).astype(float)
-    tot = w @ counts
+    info, out = compute(terms, args.agents, args.results, args.starts, args.scenarios, args.n_boot)
     print(f"results={args.results} agents={args.agents} starts={args.starts} "
-          f"rollouts={len(common)} scenarios={len(uniq)}")
-    print("seeds: " + ", ".join(f"{r}={len(runs[r])}" for r, _ in terms))
-    for m in METRICS:
-        est, boot = 0.0, np.zeros(args.n_boot)
-        for r, wt in terms:
-            sums = np.stack([np.bincount(inv, weights=df.loc[common, m].to_numpy(float), minlength=len(uniq))
-                             for df in runs[r].values()])                 # (seeds, scenarios)
-            est += wt * (sums.sum(1) / counts.sum()).mean()
-            per_seed = (sums @ w.T) / tot                                   # (seeds, n_boot)
-            pick = rng.integers(0, len(sums), size=(args.n_boot, len(sums)))
-            boot += wt * np.take_along_axis(per_seed.T, pick, 1).mean(1)
-        lo, hi = np.percentile(boot, [2.5, 97.5])
-        p = min(1.0, 2 * min((boot <= 0).mean(), (boot >= 0).mean()))
+          f"rollouts={info['rollouts']} scenarios={info['scenarios']}")
+    print("seeds: " + info["seeds"].replace("; ", ", "))
+    for m, (est, lo, hi, p) in out.items():
         print(f"{m:10s} contrast {est:+.3f}  95% CI [{lo:+.3f}, {hi:+.3f}]  p_boot {p:.2g}")
 
 
