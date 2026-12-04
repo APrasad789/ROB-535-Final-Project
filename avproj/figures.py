@@ -159,6 +159,8 @@ def fig_main(args):
              if all(glob.glob(os.path.join(args.results, f"{r}*_{a}*.csv")) for a in args.agents)]
     if len(rules) < 2:
         raise SystemExit(f"figure 1 needs at least 2 rules in {args.results}, found {rules}")
+    if args.poster:
+        return fig_main_poster(args, rules)
     fig, axes = plt.subplots(1, len(args.agents), figsize=(3.58 * len(args.agents), 2.3),
                              sharey=True, squeeze=False)
     axes = axes[0]
@@ -171,11 +173,56 @@ def fig_main(args):
                 draw_bar(ax, mi + (ri - (len(rules) - 1) / 2) * width, width, stats[r][m], RULE_COLORS[r])
         style_axes(ax, "Rate (perturbed starts)" if ax is axes[0] else None)
         ax.set_xticks(range(len(METRICS)), [METRIC_NAMES[m] for m in METRICS])
-        ax.set_title(f"{AGENT_NAMES[agents]} ({n} rollouts)", fontsize=8, color=INK)
+        title = ("Reactive traffic, IDM agents only" if len(args.agents) == 1 and agents == "idm"
+                 else AGENT_NAMES[agents])
+        ax.set_title(f"{title} ({n:,} rollouts)", fontsize=8, color=INK)
     handles = [plt.Rectangle((0, 0), 1, 1, color=RULE_COLORS[r]) for r in rules]
     fig.legend(handles, [RULE_NAMES[r] for r in rules], loc="upper center", ncol=len(rules), frameon=False,
                fontsize=7.5, bbox_to_anchor=(0.5, 1.07))
     save(fig, os.path.join(args.out, "fig1_main_results.png"), rows)
+
+
+def fig_main_poster(args, rules):
+    """1, poster style: one agent type, Arial, percent axis, touching bars, legend below,
+    95% interval whiskers (no seed dots), to sit next to the poster's native charts."""
+    from matplotlib.ticker import MultipleLocator, PercentFormatter
+    if len(args.agents) != 1:
+        raise SystemExit("--poster draws one panel: pass --agents idm (or log)")
+    agents = args.agents[0]
+    navy, tick, grid, axis = "#1f3864", "#595959", "#e3e8ee", "#bfbfbf"
+    plt.rcParams.update({"font.family": "Arial"})
+    stats, n = rule_stats(args.results, rules, agents, args.n_boot)
+    fig, ax = plt.subplots(figsize=(7.5, 2.75))
+    width = 0.92 / (len(rules) + 0.2)
+    for mi, m in enumerate(METRICS):
+        for ri, r in enumerate(rules):
+            s = stats[r][m]
+            x = mi + (ri - (len(rules) - 1) / 2) * width
+            ax.bar(x, s["mean"], width, color=RULE_COLORS[r], linewidth=0, zorder=2)
+            ax.errorbar(x, s["mean"], yerr=[[s["mean"] - s["lo"]], [s["hi"] - s["mean"]]], fmt="none",
+                        ecolor="#333333", elinewidth=1.0, capsize=3.5, capthick=1.0, zorder=3)
+    traffic = "Reactive traffic" if agents == "idm" else "Log-replay traffic"
+    ax.set_title(f"{traffic} ({n:,} perturbed rollouts per policy)", fontsize=15, fontweight="bold",
+                 color=navy, pad=8)
+    ax.set_xticks(range(len(METRICS)), [METRIC_NAMES[m] for m in METRICS])
+    ax.set_xlim(-0.55, len(METRICS) - 0.45)
+    ax.set_ylim(0, 0.45)
+    ax.yaxis.set_major_locator(MultipleLocator(0.05))
+    ax.yaxis.set_major_formatter(PercentFormatter(1.0, decimals=1))
+    ax.yaxis.grid(True, color=grid, linewidth=1.0)
+    ax.set_axisbelow(True)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color(axis)
+        ax.spines[side].set_linewidth(1.0)
+    ax.tick_params(labelsize=12, labelcolor=tick, length=0, pad=6)
+    handles = [plt.Rectangle((0, 0), 1, 1, color=RULE_COLORS[r]) for r in rules]
+    ax.legend(handles, [RULE_NAMES[r] for r in rules], loc="upper center", ncol=len(rules), frameon=False,
+               fontsize=12, labelcolor=tick, handlelength=0.6, handleheight=0.6, handletextpad=0.3,
+               columnspacing=0.8, bbox_to_anchor=(0.5, -0.11), borderaxespad=0)
+    save(fig, os.path.join(args.out, f"fig1_main_results_poster_{agents}.png"),
+         stat_rows("main", agents, stats))
 
 
 def paired_bars(args, name, title, groups, light_label, dark_label, fname, extra=None):
@@ -354,6 +401,8 @@ def main():
     ap.add_argument("--agents", nargs="+", default=["idm", "log"], choices=["idm", "log"])
     ap.add_argument("--n_boot", type=int, default=4000)
     ap.add_argument("--out", default="figures")
+    ap.add_argument("--poster", action="store_true",
+                    help="fig 1 only: one-panel poster style (use with --only 1 --agents idm)")
     args = ap.parse_args()
     plt.rcParams.update({"font.family": "DejaVu Sans", "hatch.color": "white", "hatch.linewidth": 0.6})
     os.makedirs(args.out, exist_ok=True)
