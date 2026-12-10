@@ -129,8 +129,8 @@ The data is **not** included. You need a Google account registered with the
    for i in $(seq 0 7); do gcloud storage cp $B/training/training_tfexample.tfrecord-$(printf %05d $i)-of-01000 data/womd/train/; done
    # Scaling experiment: shards 00008-00023 (16 more files) -> data/womd/train_extra/
    for i in $(seq 8 23); do gcloud storage cp $B/training/training_tfexample.tfrecord-$(printf %05d $i)-of-01000 data/womd/train_extra/; done
-   # Validation: 2 files -> data/womd/val/
-   # TODO(Ankur): exact validation shard names
+   # Validation: shards 00000-00001 (2 files) -> data/womd/val/
+   for i in 0 1; do gcloud storage cp $B/validation/validation_tfexample.tfrecord-$(printf %05d $i)-of-00150 data/womd/val/; done
    ```
 4. Lock down permissions (Waymo license): `chmod -R go-rwx data/`
 
