@@ -208,13 +208,6 @@ Each scenario is rolled out from 7 starts (lateral offset m, heading offset rad)
 - **kinematic_infeasibility**: Waymax's per-step kinematic infeasibility metric, averaged over
   the rollout.
 
-## Legacy files (kept on purpose)
-
-- `slurm/train_chain.sh`: replaced by `slurm/seeds.sh`.
-- `kaggle/train_cells.py`: early Kaggle training cells.
-- `results/COMMANDS.md`: an unused run-log template.
-- `results/v1/`: results under the old time-matched metric.
-
 ## Data and license
 
 This project uses the Waymo Open Motion Dataset under the
