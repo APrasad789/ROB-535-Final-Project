@@ -1,7 +1,8 @@
-"""Shared constants and environment setup.
+"""Shared constants (raster geometry, timing, perturbation bins) and environment setup.
 
 Import this module FIRST in every script (before jax, tensorflow, or waymax).
 It forces Waymax/JAX and TensorFlow onto the CPU so the GPU is left for PyTorch.
+Not run directly.
 """
 import os
 
@@ -48,6 +49,8 @@ EGO_PAST_CH = CHANNELS.index("ego_past")
 # ---- Perturbation pool ----------------------------------------------------
 MAX_DLAT = 1.5            # meters, lateral offset range for candidates
 MAX_DYAW = 0.6            # radians (~34 deg), heading error range for candidates
+# |dlat| x |dyaw| x straight/curve = 3 x 3 x 2 = 18 bins (perturb.bin_index). The
+# +1e-6 keeps a value exactly at the range limit inside the last bin under np.digitize.
 DLAT_BINS = (0.0, 0.5, 1.0, 1.5 + 1e-6)
 DYAW_BINS = (0.0, 0.2, 0.4, 0.6 + 1e-6)
 CURVE_THRESH = 0.17       # rad of heading change over 2 s; above = "curve"

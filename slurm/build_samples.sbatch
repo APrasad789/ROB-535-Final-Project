@@ -3,7 +3,9 @@
 # Submit from the repo root:  sbatch slurm/build_samples.sbatch           (8 files, 4 parts)
 # More files -> more parts (about 2 train files per part fits the 2-hour limit), e.g.:
 #   sbatch --array=0-7 --export=ALL,NPARTS=8,TRAIN_FILES="data/womd/train_extra/*",PREFIX=x,SKIP_VAL=1 slurm/build_samples.sbatch
-# Options: TRAIN_FILES, TRAIN_OUT, PREFIX (shard name prefix), SKIP_VAL=1 (don't build validation)
+# Options (default): NPARTS (4, must match --array), TRAIN_FILES (data/womd/train/*),
+#   TRAIN_OUT (data/samples/train), PREFIX (part; shard name prefix), SKIP_VAL=1 (don't build
+#   validation; validation goes to data/samples/val with no perturbed candidates)
 #SBATCH --job-name=build_samples
 #SBATCH --account=rob535_navarch565_f26_class
 #SBATCH --partition=standard

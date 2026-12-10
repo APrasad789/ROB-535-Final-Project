@@ -1,4 +1,5 @@
 #!/bin/bash
+# Legacy: slurm/seeds.sh replaced this for the reported runs. Kept for reference.
 # Queue N one-hour training chunks that run one after another.
 # Usage: bash slurm/train_chain.sh RULE N [ENV_WEIGHT] [SUFFIX]
 #   e.g. bash slurm/train_chain.sh random 3

@@ -11,11 +11,17 @@ The policy drives the self-driving car (SDC) for --steps x 0.1 s from each of
 the paired starting perturbations. Other cars either replay their logs
 (--agents log) or react with IDM (--agents idm).
 
+Output CSV, one row per (scenario, start): scenario, dlat (m), dyaw (rad), agents,
+collision, offroad, recovered (v2), mean_log_divergence (m), kinematic_infeasibility,
+recovered_tangent (v1), start_collision, start_offroad, t_recover and t_event (steps
+after the start, -1 = never), progress_ratio, path_ok. On Great Lakes this runs through
+slurm/eval.sbatch (usually via eval_parts.sh / reeval.sh / seeds.sh) into results/v2*/.
+
 Examples:
   python -m avproj.closed_loop --policy runs/random/final.pt --files "data/womd/val/*" \
-      --agents log --out results/random_log.csv --drift_out results/drift_random.npz
+      --agents log --out results/v2/random_log.csv --drift_out results/drift_random.npz
   python -m avproj.closed_loop --policy constvel --files "data/womd/val/*" \
-      --agents log --out results/constvel_log.csv
+      --agents log --out results/v2/constvel_log.csv
 """
 import argparse
 import csv
@@ -38,12 +44,14 @@ from avproj.perturb import curvature_bin, smoothstep, wrap
 from avproj.raster import render, world_to_ego
 from avproj.scene import iterate_states, to_numpy_scene, update_scene_from_sim
 
-# Paired starts (lateral offset m, heading error rad), identical for every policy.
+# Paired starts (lateral offset m, left = +; heading error rad), identical for every
+# policy, so rules can be compared rollout by rollout. (0, 0) is the unperturbed start.
 STARTS = [(0.0, 0.0), (0.75, 0.0), (-0.75, 0.0), (0.0, 0.25), (0.0, -0.25),
           (0.75, -0.25), (-0.75, 0.25)]
 
 
 def make_env(agents, max_num_objects):
+    """Waymax planning env: the policy drives the SDC; others replay logs or use IDM."""
     from waymax import agents as wagents, config as wconfig, dynamics, env as wenv
     metrics = wconfig.MetricsConfig(metrics_to_run=(
         "overlap", "log_divergence", "kinematic_infeasibility"))
@@ -101,6 +109,8 @@ def perturb_start(state, dlat, dyaw):
 
 
 class TorchPolicy:
+    """Loads a train.py checkpoint; returns the first predicted waypoint as the action."""
+
     def __init__(self, path, device):
         import torch
         from avproj.model import Policy
@@ -117,6 +127,7 @@ class TorchPolicy:
 
 
 def constvel(raster, scene, t, pose):
+    """Baseline: keep the current speed and heading."""
     sdc = scene["sdc"]
     v = np.hypot(scene["vel_x"][sdc, t], scene["vel_y"][sdc, t])
     return np.array([v * DT, 0.0, 0.0])
@@ -132,6 +143,7 @@ def expert(raster, scene, t, pose, log_scene=None):
 
 
 def lateral_heading_error(log, t, pose):
+    """(lateral m, heading rad) error of `pose` vs the expert's logged pose at the same t."""
     sdc = log["sdc"]
     _, ly = world_to_ego(pose[0], pose[1], log["x"][sdc, t], log["y"][sdc, t], log["yaw"][sdc, t])
     return float(ly), float(wrap(pose[2] - log["yaw"][sdc, t]))
@@ -230,6 +242,8 @@ def main():
                 lat, head = lateral_heading_error(log, tn, npose)
                 if args.drift_out and dlat == 0.0 and dyaw == 0.0:
                     drift.append((lat, head, curvature_bin(log, tn)))
+                # v1 time-matched check (same thresholds as PathTracker); kept as
+                # recovered_tangent and as the fallback when the expert path is unusable
                 within = abs(lat) < 0.5 and abs(head) < 0.15
                 back_count = back_count + 1 if within else 0
                 if back_count >= 10 and (tn - t_start) <= 50:

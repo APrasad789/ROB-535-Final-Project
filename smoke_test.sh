@@ -1,6 +1,8 @@
 #!/bin/bash
 # End-to-end check on Waymax's small public sample file (no Waymo login needed).
 # Takes ~5-10 minutes on a laptop CPU. Run from the repo root:  bash smoke_test.sh
+# (or as a CPU job: sbatch slurm/smoke.sbatch). Expected: the train step prints
+# "val ADE 7.228 m" and the script ends with ALL SMOKE TESTS PASSED.
 set -e
 export AVPROJ_PATH_SHAPE=30,200          # the sample file uses 30x200 route paths
 mkdir -p smoke/womd

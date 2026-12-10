@@ -1,6 +1,8 @@
 #!/bin/bash
 # One 59-minute GPU chunk (jobs <= 1 hour use the course GPU reservation).
 # The script resumes from runs/RULE/last.pt automatically.
+# Env vars: RULE (required; trains on data/sets/RULE.npz), ENV (collision/off-road loss
+# weight, default 1), SUFFIX (appended to the run folder runs/RULE<SUFFIX>, default none).
 # Optional: EXTRA="--recovery_weight 0.5" adds training flags.
 # Usage (repo root):  sbatch --export=RULE=random,ENV=1 slurm/train.sbatch
 # A40s (spgpu) only: the gpu partition's V100s (sm_70) have no kernels in the CUDA 13

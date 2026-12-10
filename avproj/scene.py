@@ -1,4 +1,8 @@
-"""Load WOMD scenarios with Waymax and convert them to plain numpy dicts."""
+"""Load WOMD scenarios with Waymax and convert them to plain numpy dicts.
+
+Used by build_dataset (training samples) and closed_loop (evaluation). Arrays are
+(objects, 91 timesteps) at 10 Hz; positions in meters, angles in radians.
+"""
 import dataclasses
 import glob
 import os

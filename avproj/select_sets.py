@@ -2,7 +2,11 @@
 
 Every set contains ALL clean samples plus the same number of recovery
 samples per (offset, heading, curvature) bin. Only WHICH candidates are
-picked inside each bin differs between rules.
+picked inside each bin differs between rules: random (uniform), clearance (lowest
+clearance first) or drift (weighted by how often a trained policy reached that offset in
+closed loop, from closed_loop --drift_out).
+
+Output: OUT/<rule>.npz (shard, row, kind, files) for avproj.train, and OUT/quota.json.
 
 Example:
   python -m avproj.select_sets --samples "data/samples/train/*.npz" \
@@ -24,6 +28,7 @@ from avproj.common import DLAT_BINS, DYAW_BINS, MAX_DLAT, MAX_DYAW
 
 
 def load_meta(files):
+    """Per-sample metadata of every shard (no rasters), as one record array."""
     rows = []
     for si, f in enumerate(files):
         d = np.load(f)
@@ -36,7 +41,10 @@ def load_meta(files):
 
 
 def drift_density(drift_file):
-    """2D histogram of (dlat, dyaw) the policy actually reached, per curvature bin."""
+    """2D histogram of (dlat, dyaw) the policy actually reached, per curvature bin.
+
+    12 x 12 cells over the candidate range; drift beyond the range is clipped into
+    the edge cells."""
     d = np.load(drift_file)
     edges_l = np.linspace(-MAX_DLAT, MAX_DLAT, 13)
     edges_y = np.linspace(-MAX_DYAW, MAX_DYAW, 13)
@@ -77,6 +85,7 @@ def main():
     os.makedirs(args.out, exist_ok=True)
 
     for rule in args.rules:
+        # fresh RNG per rule: a rule's set doesn't depend on which rules ran before it
         rng = np.random.default_rng(args.seed)
         picked = []
         if rule != "none":

@@ -5,7 +5,7 @@
 #        bash slurm/eval_parts.sh drift log 4 200 66610000   (start after job 66610000 succeeds)
 # Optional overrides (e.g. evaluating someone else's model under a new name):
 #   MODEL=/path/to/final.pt   model file (default runs/NAME/final.pt)
-#   OUTNAME=random_full       name used for results/OUTNAME_AGENTS_pK.csv (default NAME)
+#   OUTNAME=random_full       name used for $RESDIR/OUTNAME_AGENTS_pK.csv (default NAME)
 #   GIFS=0                    GIFs from part 0 (default 10)
 #   RESDIR=results/v2full     output folder (default results/v2)
 # Parts whose CSV already exists, or that are already queued, are skipped, so rerunning

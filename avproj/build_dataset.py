@@ -7,6 +7,11 @@ and kept only if it passes perturb.check_label. Rejection counts are printed
 and saved to label_stats_part*.json. The selection rules later choose which
 candidates go into each training set, so this runs only once.
 
+Output: OUT/<prefix><part>_NNNN.npz shards (raster, target, drivable, occ, kind 0/1,
+dlat m, dyaw rad, curve, bin, clearance m, scenario, t) plus label_stats_<prefix><part>.json.
+Shards are written to .tmp and renamed, so a killed job never leaves a half shard.
+On Great Lakes this runs as a job array: slurm/build_samples.sbatch.
+
 Example:
   python -m avproj.build_dataset --files "data/womd/train/*" \
       --out data/samples/train --max_scenarios 2000
@@ -30,6 +35,7 @@ from avproj.scene import iterate_states, to_numpy_scene
 
 
 def make_sample(scene, t, pose, target):
+    """Raster, target and the masks the env losses need, all in the frame of `pose`."""
     raster = render(scene, t, pose, ego_trail(scene, t, pose))
     return {
         "raster": raster,
@@ -61,6 +67,8 @@ def recovery_sample(scene, t, pose, expert_off, expert_hit):
 
 
 class ShardWriter:
+    """Buffers sample dicts and writes them out shard_size at a time."""
+
     def __init__(self, out_dir, shard_size, prefix):
         self.out_dir, self.shard_size, self.prefix = out_dir, shard_size, prefix
         self.buf, self.n_shards = [], 0
@@ -102,7 +110,7 @@ def main():
 
     files = sorted(glob.glob(args.files))[args.part::args.num_parts]
     print(f"{len(files)} files for part {args.part}/{args.num_parts}")
-    rng = np.random.default_rng(args.seed + args.part)
+    rng = np.random.default_rng(args.seed + args.part)    # perturbation draws only
     prefix = f"{args.prefix}{args.part}"
     stale = glob.glob(os.path.join(args.out, f"{prefix}_*.npz")) + \
         glob.glob(os.path.join(args.out, f"label_stats_{prefix}.json"))

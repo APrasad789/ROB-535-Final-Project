@@ -4,7 +4,7 @@
   python -m avproj.paired --agents idm --policies none random clearance drift
 
 Reads RESULTS/POLICY_AGENTS.csv or RESULTS/POLICY_AGENTS_pK.csv, RESULTS = --results
-(default results/v2, metric v2; results/v2full = all scenarios; results = old v1 metric).
+(default results/v2, metric v2; results/v2full = all scenarios; results/v1 = old v1 metric).
 Use --scenarios 200: for scenarios not looked at before Nov 24.
 For every pair (A, B) and metric it reports:
   diff      = rate(B) - rate(A)  (negative collision/offroad diff = B is better)
@@ -43,6 +43,7 @@ def scenario_filter(spec):
 
 
 def load(results, policy, agents):
+    """One model's rollouts (whole CSV or its _pK parts), indexed by (scenario, dlat, dyaw)."""
     paths = [p for p in glob.glob(os.path.join(results, f"{policy}_{agents}*.csv"))
              if re.fullmatch(rf"{re.escape(policy)}_{agents}(_p\d+)?\.csv", os.path.basename(p))]
     if not paths:
@@ -55,6 +56,7 @@ def load(results, policy, agents):
 
 
 def cluster_boot(a, b, scen, n_boot, rng):
+    """95% percentile interval for mean(b - a), resampling whole scenarios."""
     d = (b - a).astype(float)
     sums = pd.Series(d).groupby(scen).agg(["sum", "count"])
     s, c = sums["sum"].to_numpy(), sums["count"].to_numpy()
@@ -82,6 +84,7 @@ def scenario_flip_p(a, b, scen):
 
 
 def holm(p):
+    """Holm step-down adjusted p-values (same order as the input)."""
     p = np.asarray(p)
     order = np.argsort(p)
     adj = np.empty_like(p)
@@ -98,7 +101,7 @@ def main():
     ap.add_argument("--policies", nargs="+", required=True)
     ap.add_argument("--starts", default="all", choices=["all", "perturbed", "unperturbed"])
     ap.add_argument("--results", default="results/v2",
-                    help="results/v2 (200 scenarios), results/v2full (all), results (old v1 metric)")
+                    help="results/v2 (200 scenarios), results/v2full (all), results/v1 (old v1 metric)")
     ap.add_argument("--scenarios", default=None,
                     help="scenario range, e.g. 200: = only scenarios 200 and up (not looked at before Nov 24)")
     ap.add_argument("--n_boot", type=int, default=5000)

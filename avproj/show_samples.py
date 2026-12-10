@@ -1,6 +1,6 @@
 """Save a picture grid of samples so you can check them by eye.
 
-Example:  python -m avproj.show_samples --samples "data/samples/train/*.npz" --out check.png
+Reads the first shard only. Example:  python -m avproj.show_samples --samples "data/samples/train/*.npz" --out check.png
 Colors: white = road edges, grey = lanes, cyan = road lines, orange = route,
 magenta = other cars (dark = past), green = ego (dark = past trail),
 red = red lights, yellow dots = the target path the model must learn.
@@ -20,6 +20,7 @@ COLORS = [("lane_centers", (90, 90, 90)), ("road_edges", (255, 255, 255)),
 
 
 def picture(raster, target, label):
+    """One 256 x 256 BGR tile: colored channels, target waypoints, and a text label."""
     img = np.full((raster.shape[1], raster.shape[2], 3), 30, np.uint8)
     for ch, col in COLORS:
         img[raster[CHANNELS.index(ch)] > 0] = col

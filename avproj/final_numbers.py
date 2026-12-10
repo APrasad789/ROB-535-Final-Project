@@ -28,6 +28,7 @@ V2, V2FULL = "results/v2", "results/v2full"
 
 def add(rows, section, claim, terms, agents, starts="perturbed", results=V2, scenarios=None,
         n_boot=5000, note=""):
+    """Append one row per metric for the contrast `terms` (list of (rule, weight))."""
     info, out = compute(terms, agents, results, starts, scenarios, n_boot)
     for m, (est, lo, hi, p) in out.items():
         rows.append({"section": section, "claim": claim, "agents": agents, "starts": starts,
@@ -38,7 +39,8 @@ def add(rows, section, claim, terms, agents, starts="perturbed", results=V2, sce
 
 
 def descriptive(results, rules, agents_list, starts):
-    """progress / kinematic infeasibility / old-metric recovery, mean over seeds."""
+    """Per rule and agents: progress_ratio, kinematic infeasibility, v1 (tangent) recovery
+    and start-pose collision rate. Mean over seeds of the per-seed means; no intervals."""
     import glob
     import re
     out = []
@@ -63,6 +65,9 @@ def descriptive(results, rules, agents_list, starts):
     return pd.DataFrame(out)
 
 
+# Numbers that don't come from rollout CSVs. The label counts are from the label_stats
+# JSONs written by build_dataset; the drift numbers are from the (gitignored) drift .npz
+# files written by closed_loop --drift_out.
 FIXED = [
     # section, claim, metric, value, source
     ("labels", "candidate labels kept, 8 training files", "kept_fraction", 88055 / 170022,

@@ -1,6 +1,6 @@
 """Combine evaluation CSVs into one table with scenario-level 95% confidence intervals.
 
-  python -m avproj.summarize --csv results/*.csv --out results/tables/summary.csv
+  python -m avproj.summarize --csv results/v2/*.csv --out results/tables/summary_v2.csv
 
 Input files must look like NAME_AGENTS.csv or NAME_AGENTS_pK.csv (split evaluations).
 Files that aren't rollout CSVs (paired/seeds tables, summaries) are skipped. Training-file
@@ -21,6 +21,7 @@ NEEDED = {"scenario", "dlat", "dyaw", "agents", "collision", "offroad", "recover
 
 
 def cluster_ci(values, scen, n_boot, rng):
+    """95% percentile interval for the mean of values, resampling whole scenarios."""
     s = pd.Series(values.astype(float)).groupby(scen).agg(["sum", "count"])
     sm, ct = s["sum"].to_numpy(), s["count"].to_numpy()
     idx = rng.integers(0, len(sm), size=(n_boot, len(sm)))

@@ -1,3 +1,5 @@
+# Legacy, kept for reference. The final runs were trained with slurm/ on Great Lakes.
+# OWNER below is a placeholder.
 # ===== Kaggle training notebook. Paste each block into its own cell. =====
 # Settings panel: Accelerator = GPU P100 (or T4 x2), Internet = On,
 # Input = your private "avproj-samples" dataset, Add-ons > Secrets = GITHUB_TOKEN.

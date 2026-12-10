@@ -1,5 +1,12 @@
 """Train one policy on one training set. Safe to stop and restart at any time.
 
+Inputs: a set file from select_sets and (optionally) validation shards (clean samples only).
+Outputs in --out: last.pt (resumable checkpoint, written atomically), log.csv (per-epoch
+losses and val ADE in m), and at the end final.pt (weights + args) and an empty DONE file.
+After --time_limit_min it saves last.pt and exits with status 0; rerunning the same
+command resumes. A resume with different settings is refused. On Great Lakes:
+slurm/train.sbatch (one 59-min GPU chunk), chained by slurm/seeds.sh.
+
 Example (one ~55-minute chunk; run the same command again to continue):
   python -m avproj.train --set data/sets/random.npz --out runs/random \
       --val "data/samples/val/*.npz" --time_limit_min 55
@@ -63,6 +70,7 @@ class ShardStream(IterableDataset):
 
 
 def rows_from_set(set_file):
+    """(shard paths, {shard index: [rows]}) from a select_sets .npz."""
     s = np.load(set_file)
     files = [str(f) for f in s["files"]]
     rows = {}
@@ -72,6 +80,7 @@ def rows_from_set(set_file):
 
 
 def rows_all_clean(pattern):
+    """Same format, with every clean (kind 0) sample of the matching shards."""
     files = sorted(glob.glob(pattern))
     rows = {}
     for i, f in enumerate(files):
@@ -82,6 +91,7 @@ def rows_all_clean(pattern):
 
 @torch.no_grad()
 def evaluate_ade(model, loader, device):
+    """Average displacement error (m): L2 over the 20 waypoints, averaged per sample."""
     model.eval()
     err, n = 0.0, 0
     for raster, target, *_ in loader:

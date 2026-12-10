@@ -10,3 +10,4 @@ data
 runs
 results/*.npz
 /*.png
+CLAUDE.md

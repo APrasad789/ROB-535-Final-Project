@@ -4,8 +4,13 @@
   python -m avproj.seeds_table --agents log --rules none none_env1 random_env0 random
   python -m avproj.seeds_table --agents idm --rules random random_x24 --starts perturbed
 
-A rule's runs are found as results/RULE_AGENTS[_pK].csv (seed 0, Ankur's naming) and
-results/RULE_sN_AGENTS[_pK].csv (seed N). Only rollouts shared by every run are used.
+A rule's runs are found as RESULTS/RULE_AGENTS[_pK].csv (seed 0, Ankur's naming) and
+RESULTS/RULE_sN_AGENTS[_pK].csv (seed N), RESULTS = --results. Only rollouts shared by
+every run are used.
+
+Primary test of the report (pre-registered Nov 24, held-out scenarios 200+):
+  python -m avproj.seeds_table --agents idm --rules random drift --starts perturbed \
+      --results results/v2full --scenarios 200:
 
 Why not paired.py? paired.py compares two specific trained MODELS on the same rollouts.
 Two seeds of the same rule already differ "significantly" there (training noise), so a
@@ -44,6 +49,8 @@ def scenario_filter(spec):
 
 
 def find_runs(results, rule, agents):
+    """{seed: DataFrame} for one rule. 'drift' matches drift_* and drift_sN_* but not
+    drift_x24_*, so variants never leak into the base rule."""
     runs = {}
     for p in glob.glob(os.path.join(results, f"{rule}*_{agents}*.csv")):
         m = re.fullmatch(rf"{re.escape(rule)}(?:_s(\d+))?_{agents}(?:_p\d+)?\.csv", os.path.basename(p))
@@ -71,7 +78,7 @@ def main():
     ap.add_argument("--rules", nargs="+", required=True)
     ap.add_argument("--starts", default="all", choices=["all", "perturbed", "unperturbed"])
     ap.add_argument("--results", default="results/v2",
-                    help="results/v2 (200 scenarios), results/v2full (all), results (old v1 metric)")
+                    help="results/v2 (200 scenarios), results/v2full (all), results/v1 (old v1 metric)")
     ap.add_argument("--scenarios", default=None,
                     help="scenario range, e.g. 200: = only scenarios 200 and up (not looked at before Nov 24)")
     ap.add_argument("--n_boot", type=int, default=10000)
@@ -159,6 +166,7 @@ def main():
                           "_seeds_ok": min(len(seeds_of[a]), len(seeds_of[b])) >= args.min_seeds})
     t2 = pd.DataFrame(rows2)
     pv = t2.p_boot.to_numpy(float)
+    # Holm over every row of this table (all pairs x 3 metrics); same as paired.holm
     order, adj, run_max = np.argsort(pv), np.empty(len(pv)), 0.0
     for rank, i in enumerate(order):
         run_max = max(run_max, (len(pv) - rank) * pv[i]); adj[i] = min(1.0, run_max)

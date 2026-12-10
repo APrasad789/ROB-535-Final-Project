@@ -2,6 +2,8 @@
 
 Coordinates: "ego frame" = x forward, y left (meters), origin at the ego center.
 Pixels: row grows downward, col grows rightward; forward is UP in the image.
+Used for training samples (build_dataset) and for the policy input in closed_loop, so
+both see identical rasters. Channel order is common.CHANNELS.
 """
 import cv2
 import numpy as np
@@ -16,6 +18,7 @@ RED_STATES = (1, 4, 7)          # ARROW_STOP, STOP, FLASHING_STOP
 
 
 def world_to_ego(x, y, ego_x, ego_y, ego_yaw):
+    """World (m) -> ego frame (forward, left) in m, for an ego at (ego_x, ego_y, ego_yaw rad)."""
     dx, dy = np.asarray(x) - ego_x, np.asarray(y) - ego_y
     c, s = np.cos(ego_yaw), np.sin(ego_yaw)
     return c * dx + s * dy, -s * dx + c * dy
@@ -105,7 +108,8 @@ def render(scene, t, pose, ego_trail):
 
 
 def drivable_mask(raster):
-    """Approximate drivable area: lane centers dilated by ~2 m, as 0/1 uint8."""
+    """Approximate drivable area: lane centers dilated by ~2 m (about half a lane each
+    side), as 0/1 uint8."""
     lanes = raster[CHANNELS.index("lane_centers")]
     k = int(round(2.0 / RES)) * 2 + 1
     return (cv2.dilate(lanes, np.ones((k, k), np.uint8)) > 0).astype(np.uint8)

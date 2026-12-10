@@ -20,6 +20,7 @@ _RUNS = {}
 
 
 def load_runs(results, rule, agents):
+    """seeds_table.find_runs, cached: final_numbers asks for the same rules many times."""
     key = (results, rule, agents)
     if key not in _RUNS:
         _RUNS[key] = find_runs(results, rule, agents)
@@ -28,7 +29,12 @@ def load_runs(results, rule, agents):
 
 def compute(terms, agents, results="results/v2", starts="all", scenarios=None,
             n_boot=10000, seed=0, metrics=METRICS):
-    """terms: list of (rule, weight). Returns (info, {metric: (est, lo, hi, p)})."""
+    """terms: list of (rule, weight). Returns (info, {metric: (est, lo, hi, p)}).
+
+    est is in rate units (0.0145 = +1.45 pp). p is the two-sided bootstrap p-value,
+    not Holm-corrected. The RNG draws (scenario weights first, then seed picks per
+    term and metric) are in a fixed order, so results are reproducible for a given seed.
+    """
     rng = np.random.default_rng(seed)
     runs = {r: load_runs(results, r, agents) for r, _ in terms}
     common = None

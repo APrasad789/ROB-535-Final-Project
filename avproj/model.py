@@ -1,4 +1,8 @@
-"""Policy network and the differentiable environment losses."""
+"""Policy network and the differentiable environment losses.
+
+Policy maps a (10, 128, 128) uint8 raster to 20 future waypoints (x fwd m, y left m,
+yaw rad) in the ego frame, i.e. 2 s at 10 Hz. Used by train, closed_loop, check_losses.
+"""
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -30,6 +34,7 @@ def imitation_loss(pred, target, weight):
 
 
 def _footprint_grid(length=4.8, width=2.0, n_l=5, n_w=3, device="cpu"):
+    # 5 x 3 sample points over a typical car (4.8 m x 2.0 m), same as perturb.footprint_mask_stats
     u = torch.linspace(-length / 2, length / 2, n_l, device=device)
     v = torch.linspace(-width / 2, width / 2, n_w, device=device)
     uu, vv = torch.meshgrid(u, v, indexing="ij")
@@ -60,7 +65,10 @@ def sample_masks(pred, masks):
 
 
 def env_losses(pred, drivable, occ):
-    """Off-road: footprint outside the drivable mask. Collision: footprint on other agents."""
+    """Off-road: footprint outside the drivable mask. Collision: footprint on other agents.
+
+    Both are mean mask fractions in [0, 1] over KEY_STEPS. Training scales their sum by
+    --env_weight (0 turns them off)."""
     K = len(KEY_STEPS)
     d = drivable.float().unsqueeze(1).expand(-1, K, -1, -1)
     offroad = (1.0 - sample_masks(pred, d)).mean()

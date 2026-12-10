@@ -1,15 +1,21 @@
-"""Perturbations, recovery labels, and the clearance score."""
+"""Perturbations, recovery labels, and the clearance score.
+
+Library code for build_dataset (labels, bins, clearance) and closed_loop (the same
+smoothstep trail bending and curvature bin). Units: m, rad, 0.1 s steps.
+"""
 import numpy as np
 
-from avproj.common import (CURVE_THRESH, DLAT_BINS, DYAW_BINS, HIST, HORIZON)
+from avproj.common import (CURVE_THRESH, DLAT_BINS, DT, DYAW_BINS, HIST, HORIZON)
 from avproj.raster import ROAD_EDGE_TYPES, world_to_ego
 
 
 def wrap(a):
+    """Angle(s) wrapped to [-pi, pi) rad."""
     return (a + np.pi) % (2 * np.pi) - np.pi
 
 
 def smoothstep(u):
+    """3u^2 - 2u^3 on [0, 1]: 0 -> 1 with zero slope at both ends."""
     u = np.clip(u, 0.0, 1.0)
     return u * u * (3 - 2 * u)
 
@@ -66,13 +72,15 @@ def is_feasible(target, max_yaw_rate=0.25):
 
 
 def curvature_bin(scene, t):
+    """0 = straight, 1 = curve: expert heading change over the next 2 s > CURVE_THRESH rad."""
     sdc = scene["sdc"]
     t2 = min(t + HORIZON, scene["x"].shape[1] - 1)
     turn = abs(wrap(scene["yaw"][sdc, t2] - scene["yaw"][sdc, t]))
-    return int(turn > CURVE_THRESH)          # 0 = straight, 1 = curve
+    return int(turn > CURVE_THRESH)
 
 
 def bin_index(dlat, dyaw, curve):
+    """Bin 0..17 from |dlat| (m), |dyaw| (rad) and the curvature bin. Signs are pooled."""
     i = np.digitize(abs(dlat), DLAT_BINS) - 1
     j = np.digitize(abs(dyaw), DYAW_BINS) - 1
     return int((i * (len(DYAW_BINS) - 1) + j) * 2 + curve)
@@ -163,7 +171,8 @@ def controller_recovery(scene, t, pose):
     path = _expert_path(scene, t)
     speeds = np.hypot(scene["vel_x"][sdc, t:t + HORIZON], scene["vel_y"][sdc, t:t + HORIZON])
     v0 = max(speeds[0], 0.5)
-    yaw_rate0 = wrap(scene["yaw"][sdc, t + 1] - scene["yaw"][sdc, t]) / 0.1
+    yaw_rate0 = wrap(scene["yaw"][sdc, t + 1] - scene["yaw"][sdc, t]) / DT
+    # start with the steering the expert is using, so the label doesn't jerk at step 0
     steer = float(np.clip(np.arctan(WHEELBASE * yaw_rate0 / v0), -MAX_STEER, MAX_STEER))
     x, y, yaw = pose
     d0, _ = _cross_track(path, x, y)
@@ -178,15 +187,15 @@ def controller_recovery(scene, t, pose):
         fx, ly = world_to_ego(path[j, 0], path[j, 1], x, y, yaw)
         alpha = np.arctan2(ly, fx)
         want = np.arctan(2 * WHEELBASE * np.sin(alpha) / max(np.hypot(fx, ly), 1e-3))
-        dmax = MAX_STEER_RATE * 0.1
+        dmax = MAX_STEER_RATE * DT
         # grip limit: never ask for more than MAX_LAT_ACC of sideways acceleration
         lim = min(MAX_STEER, np.arctan(MAX_LAT_ACC * WHEELBASE / max(v, 0.1) ** 2))
         steer = float(np.clip(np.clip(want, steer - dmax, steer + dmax), -lim, lim))
         yaw_rate = v / WHEELBASE * np.tan(steer)
         max_lat_acc = max(max_lat_acc, abs(v * yaw_rate))
-        x += v * np.cos(yaw) * 0.1
-        y += v * np.sin(yaw) * 0.1
-        yaw = wrap(yaw + yaw_rate * 0.1)
+        x += v * np.cos(yaw) * DT
+        y += v * np.sin(yaw) * DT
+        yaw = wrap(yaw + yaw_rate * DT)
         out.append((x, y, yaw))
     out = np.array(out)
     d_end, _ = _cross_track(path, out[-1, 0], out[-1, 1])
@@ -216,7 +225,16 @@ def footprint_mask_stats(target, drivable, occ, key_steps, length=4.8, width=2.0
 
 
 def check_label(info, off, hit, expert_off, expert_hit):
-    """Return None if the label is valid, else the reason it was rejected."""
+    """Return None if the label is valid, else the reason it was rejected.
+
+    lateral_accel: peak |v * yaw_rate| above MAX_LAT_ACC. Steering is already capped to
+      respect it, so this only fires on rounding (rare).
+    leaves_road: off-drivable fraction more than 0.10 above the expert's own (the mask
+      is approximate, so the expert is the reference, not zero).
+    hits_agent: any more overlap with logged agents than the expert's path had.
+    no_convergence: still more than max(0.3 m, half the initial offset) from the path
+      after 2 s.
+    """
     if info["max_lat_acc"] > MAX_LAT_ACC:
         return "lateral_accel"
     if off > expert_off + 0.10:

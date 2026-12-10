@@ -1,6 +1,11 @@
 #!/bin/bash
 # Closed-loop evaluation on CPU, optionally one part of a split evaluation.
-# Usually submitted by slurm/eval_parts.sh. Drift logging (training files, one job):
+# Usually submitted by slurm/eval_parts.sh. Env vars (default):
+#   POLICY (required: .pt path, or constvel/logreplay), NAME, AGENTS (log|idm),
+#   PART (0), NPARTS (1), NSCEN (200), RESDIR (results/v2), FILES (data/womd/val/*),
+#   GIFS (10, part 0 only), DRIFT (unset; set to save drift samples)
+# Writes RESDIR/NAME_AGENTS[_pPART].csv; poses go to results/poses/ (gitignored).
+# Drift logging (training files, one job):
 #   sbatch --export=ALL,POLICY=runs/random/final.pt,NAME=random_trainfiles,AGENTS=log,DRIFT=results/drift_random.npz,FILES="data/womd/train/*",GIFS=0 slurm/eval.sbatch
 #SBATCH --job-name=eval
 #SBATCH --account=rob535_navarch565_f26_class
@@ -12,7 +17,7 @@
 source $HOME/miniforge3/bin/activate av
 case "$POLICY" in *.pt) if [ ! -f "$POLICY" ]; then echo "model not found: $POLICY (training unfinished?)"; exit 1; fi;; esac
 PART=${PART:-0}; NPARTS=${NPARTS:-1}
-RESDIR=${RESDIR:-results/v2}     # metric v2 (path-based recovery). results/*.csv = old v1, frozen
+RESDIR=${RESDIR:-results/v2}     # metric v2 (path-based recovery). results/v1/ = old v1, frozen
 mkdir -p $RESDIR
 OUT=$RESDIR/${NAME}_${AGENTS}.csv
 if [ "$NPARTS" -gt 1 ]; then OUT=$RESDIR/${NAME}_${AGENTS}_p${PART}.csv; fi
