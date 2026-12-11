@@ -3,8 +3,6 @@
 ROB 535 / NAVARCH 565 (Self-Driving Cars), University of Michigan, Fall 2026.
 Team: Ankur Prasad, Mason Niu, Felix Tang, Angela Li.
 
-Report: *link TBD* · Poster: *link TBD*
-
 ChauffeurNet-style recovery training starts the ego car from a shifted or rotated pose and
 trains the policy on a path back to the expert. ChauffeurNet samples these perturbations at
 random. We ask whether *which* perturbations you train on matters when the budget is fixed.
